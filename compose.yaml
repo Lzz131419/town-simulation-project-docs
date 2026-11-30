@@ -1,3 +1,5 @@
+# Candidate deployment: PostgreSQL, a single simulation process, two API workers, daily backups.
+# Not yet run end to end; see docs/v3/verification.md.
 services:
   db:
     image: postgres:16-alpine
@@ -29,24 +31,37 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    healthcheck:
-      test: [CMD-SHELL, 'test -f /backups/last-success && test $$(($$(date +%s) - $$(cat /backups/last-success))) -lt 90000']
-      interval: 60s
-      timeout: 5s
-      retries: 3
-      start_period: 60s
+  sim:
+    build: .
+    command: ["python", "-m", "app.sim"]
+    working_dir: /app/backend
+    restart: unless-stopped
+    environment:
+      TOWN_DATABASE_URL: postgresql+psycopg://town:town-local@db:5432/town
+      TOWN_DAY_MINUTES: ${TOWN_DAY_MINUTES:-30}
+      TOWN_STRIDE_SECONDS: ${TOWN_STRIDE_SECONDS:-0.5}
+      # Optional town model for residents' deliberation and the newspaper:
+      # TOWN_TOWN_MODEL_BASE_URL / TOWN_TOWN_MODEL_KEY / TOWN_TOWN_MODEL_NAME
+    depends_on:
+      db:
+        condition: service_healthy
   town:
     build: .
+    command: ["uvicorn", "app.main:app", "--app-dir", "backend", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
     ports:
       - "127.0.0.1:8080:8000"
     environment:
       TOWN_DATABASE_URL: postgresql+psycopg://town:town-local@db:5432/town
-      TOWN_TICK_SECONDS: 2
+      TOWN_SIM_MODE: external
+      TOWN_DAY_MINUTES: ${TOWN_DAY_MINUTES:-30}
+      TOWN_STRIDE_SECONDS: ${TOWN_STRIDE_SECONDS:-0.5}
     volumes:
       - town-settings:/app/.local
     depends_on:
       db:
         condition: service_healthy
+      sim:
+        condition: service_started
 volumes:
   town-postgres:
   town-settings:

@@ -18,14 +18,16 @@ jobs:
       - run: npm ci --prefix frontend
       - run: python3 docs/tools/validate_docs.py
       - run: node --test docs/spike/atomic-replay-probe.mjs
+      - run: .venv/bin/python scripts/gen_types.py --check
       - run: npm run lint
       - run: npm run test:coverage
       - name: Check migration on a clean database
+        working-directory: backend
         env:
           TOWN_DATABASE_URL: sqlite:///.local/ci-migration.db
         run: |
-          .venv/bin/alembic -c backend/alembic.ini upgrade head
-          .venv/bin/alembic -c backend/alembic.ini check
+          ../.venv/bin/alembic -c alembic.ini upgrade head
+          ../.venv/bin/alembic -c alembic.ini check
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -33,3 +35,22 @@ jobs:
           path: .local/backend-coverage.xml
       - run: npm run build
       - run: npm run test:legacy
+  browser:
+    runs-on: ubuntu-latest
+    needs: validate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m venv .venv && .venv/bin/python -m pip install -r backend/requirements.lock
+      - run: npm ci --prefix frontend && npx --prefix frontend playwright install --with-deps chromium
+      - name: Start backend and Vite
+        run: |
+          (cd backend && TOWN_DATABASE_URL=sqlite:///.local/e2e.db TOWN_DAY_MINUTES=30 ../.venv/bin/python run.py &)
+          (cd frontend && npm run dev &)
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8000/api/health/live && curl -sf http://127.0.0.1:5173/ >/dev/null && break; sleep 1; done
+      - run: npm run test:browser

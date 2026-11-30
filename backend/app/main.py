@@ -1,70 +1,113 @@
-from .bootstrap import initialize
-from .infrastructure.async_io import run_blocking
-from .infrastructure.http import configure_http
+"""FastAPI application: API routes, realtime hub, embedded simulation, built frontend."""
+
+from __future__ import annotations
+
 import asyncio
+import logging
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
-from fastapi.responses import FileResponse, PlainTextResponse
-import time
-from sqlalchemy import select, func
-from .telemetry import metrics
-from .models import ModelCall
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from .config import ROOT, settings
-from .database import Session
-from .services.container import runtime
-from .api import auth, profile, world, orders, messages, ai, archives, realtime, health
+
+from . import bootstrap
+from .ai.town import TownMind
+from .api import commands
+from .api.live import Hub, WorldMirror
+from .api.routes import agent, archives, auth, realtime, social, world
+from .infra.aio import blocking
+from .infra.config import ROOT, settings
+from .kernel.errors import RuleError
+from .runtime import rt
+from .sim.host import SimHost
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+log = logging.getLogger("town")
+
+
+async def _follow_log() -> None:
+    """Mirror the event log and push frames to connected players."""
+    while True:
+        try:
+            events = await rt.mirror.refresh()
+            await asyncio.sleep(0.05 if events else 0.1)
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # pragma: no cover
+            log.exception("mirror refresh failed")
+            await asyncio.sleep(1)
+
+
+async def _reaper() -> None:
+    while True:
+        await asyncio.sleep(5)
+        try:
+            await rt.hub.reap()
+        except Exception:  # pragma: no cover
+            log.exception("reaper failed")
+
+
+async def start_runtime() -> None:
+    await blocking(bootstrap.initialize)
+    if settings.sim_mode == "embedded":
+        rt.host = SimHost()
+        await rt.host.start()
+        mind = TownMind(lambda: rt.host.world, lambda payload: commands.submit(payload, None, wait=False))
+        rt.host.listeners.append(mind.on_events)
+        rt.tasks.append(asyncio.create_task(rt.host.run()))
+    rt.mirror = WorldMirror()
+    await rt.mirror.load()
+    rt.hub = Hub(rt.mirror)
+    rt.mirror.listeners.append(rt.hub.broadcast)
+    rt.tasks += [asyncio.create_task(_follow_log()), asyncio.create_task(_reaper())]
+
+
+async def stop_runtime() -> None:
+    if rt.host:
+        await rt.host.stop()
+    for task in rt.tasks:
+        task.cancel()
+    await asyncio.gather(*rt.tasks, return_exceptions=True)
+    rt.tasks.clear()
+    rt.host = rt.mirror = rt.hub = None
 
 
 @asynccontextmanager
-async def lifespan(app):
-    app.state.ready = False
-    await asyncio.wait_for(run_blocking(initialize), timeout=settings.startup_timeout)
-    runtime.last_tick_at = None
-    runtime.last_cycle_failed = False
-    app.state.started_at = time.monotonic()
-    world_task = asyncio.create_task(runtime.run(settings.tick_seconds), name="town-world-clock")
-    app.state.world_task = world_task
-    app.state.ready = True
+async def lifespan(_app: FastAPI):
+    await start_runtime()
     try:
         yield
     finally:
-        app.state.ready = False
-        world_task.cancel()
-        calls = list(runtime.calls.values())
-        for call in calls:
-            call.cancel()
-        await asyncio.gather(world_task, *calls, return_exceptions=True)
-        await runtime.shutdown()
+        await stop_runtime()
 
 
-app = FastAPI(title="雾河镇 · 共享世界", version="2.0.0", lifespan=lifespan)
-
-
-@app.get("/metrics", response_class=PlainTextResponse)
-def prometheus_metrics():
-    with Session() as db:
-        records = db.execute(
-            select(ModelCall.status, func.count()).group_by(ModelCall.status)
-        ).all()
-    text = metrics.render()
-    for status, count in records:
-        if status in {"running", "received", "failed", "cancelled"}:
-            text += f'town_llm_calls{{status="{status}"}} {count}\n'
-    return PlainTextResponse(text, media_type="text/plain; version=0.0.4")
-
-
-configure_http(app)
-
-
-for module in [auth, profile, world, orders, messages, ai, archives, realtime, health]:
+app = FastAPI(title="雾河镇 v3", version="3.0.0", lifespan=lifespan)
+for module in (auth, world, social, agent, archives, realtime):
     app.include_router(module.router)
 
-# One backend worker owns the world clock. Serve production assets from the same origin.
-DIST = ROOT / "frontend/dist"
+
+@app.exception_handler(RuleError)
+async def rule_error(_request: Request, error: RuleError) -> JSONResponse:
+    return JSONResponse({"detail": str(error), "code": error.code}, status_code=409)
+
+
+DIST = ROOT / "frontend" / "dist"
+
+
+def spa_file(path: str, dist=None):
+    """File to serve for a frontend path; never anything outside the built frontend."""
+    root = (dist or DIST).resolve()
+    target = (root / path).resolve()
+    if path and target.is_file() and target.is_relative_to(root):
+        return target
+    return root / "index.html"
+
+
 if DIST.exists():
     app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
 
-    @app.get("/")
-    def index():
-        return FileResponse(DIST / "index.html")
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str) -> FileResponse:
+        if path.startswith("api/"):
+            raise HTTPException(404)
+        return FileResponse(spa_file(path))

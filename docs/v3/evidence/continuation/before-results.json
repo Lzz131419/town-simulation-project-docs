@@ -1,0 +1,224 @@
+{
+  "label": "final-before-fixed",
+  "date": "2026-11-30T13:30:34.385Z",
+  "seconds": 12,
+  "dpr": 2,
+  "quality": "high",
+  "fixed": true,
+  "browserVersion": "158.0.8127.38",
+  "viewport": "1600x1000",
+  "results": [
+    {
+      "scene": "day-overview",
+      "query": "minute=600&quality=high",
+      "fps": 60,
+      "frameMs": {
+        "mean": 16.67,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "sd": 0.06
+      },
+      "longFrames": {
+        "over20": 0,
+        "over33": 0,
+        "frames": 720
+      },
+      "cpuMs": {
+        "mean": 1.77,
+        "p95": 2.5,
+        "max": 4.6
+      },
+      "drawCalls": 352,
+      "drawCallsMean": 352,
+      "drawCallsP95": 352,
+      "trianglesMean": 201436,
+      "triangles": 201436,
+      "geometries": 296,
+      "textures": 15,
+      "programs": 29,
+      "pixelRatio": 2,
+      "domLabels": 6,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "scene": "day-street",
+      "query": "minute=600&view=street&quality=high",
+      "fps": 60,
+      "frameMs": {
+        "mean": 16.67,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "sd": 0.06
+      },
+      "longFrames": {
+        "over20": 0,
+        "over33": 0,
+        "frames": 720
+      },
+      "cpuMs": {
+        "mean": 1.84,
+        "p95": 3.6,
+        "max": 4.4
+      },
+      "drawCalls": 130,
+      "drawCallsMean": 130,
+      "drawCallsP95": 130,
+      "trianglesMean": 148848,
+      "triangles": 148848,
+      "geometries": 296,
+      "textures": 15,
+      "programs": 29,
+      "pixelRatio": 2,
+      "domLabels": 39,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "errors": []
+    },
+    {
+      "scene": "night-overview",
+      "query": "minute=1290&quality=high",
+      "fps": 26,
+      "frameMs": {
+        "mean": 38.39,
+        "p50": 33.4,
+        "p95": 50.1,
+        "p99": 50.1,
+        "max": 66.7,
+        "sd": 8.95
+      },
+      "longFrames": {
+        "over20": 303,
+        "over33": 123,
+        "frames": 313
+      },
+      "cpuMs": {
+        "mean": 2.13,
+        "p95": 2.9,
+        "max": 3.4
+      },
+      "drawCalls": 366,
+      "drawCallsMean": 366,
+      "drawCallsP95": 366,
+      "trianglesMean": 201450,
+      "triangles": 201450,
+      "geometries": 297,
+      "textures": 28,
+      "programs": 54,
+      "pixelRatio": 2,
+      "domLabels": 6,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "errors": []
+    },
+    {
+      "scene": "night-street",
+      "query": "minute=1290&view=street&quality=high",
+      "fps": 25,
+      "frameMs": {
+        "mean": 40,
+        "p50": 33.4,
+        "p95": 50.1,
+        "p99": 66.7,
+        "max": 66.7,
+        "sd": 9.53
+      },
+      "longFrames": {
+        "over20": 293,
+        "over33": 136,
+        "frames": 300
+      },
+      "cpuMs": {
+        "mean": 2.14,
+        "p95": 3.2,
+        "max": 7.4
+      },
+      "drawCalls": 144,
+      "drawCallsMean": 144,
+      "drawCallsP95": 144,
+      "trianglesMean": 148862,
+      "triangles": 148862,
+      "geometries": 297,
+      "textures": 28,
+      "programs": 54,
+      "pixelRatio": 2,
+      "domLabels": 39,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "errors": []
+    },
+    {
+      "scene": "rain-overview",
+      "query": "minute=780&weather=rain&season=autumn&quality=high",
+      "fps": 60,
+      "frameMs": {
+        "mean": 16.67,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "sd": 0.06
+      },
+      "longFrames": {
+        "over20": 0,
+        "over33": 0,
+        "frames": 720
+      },
+      "cpuMs": {
+        "mean": 2.36,
+        "p95": 3.6,
+        "max": 4.9
+      },
+      "drawCalls": 353,
+      "drawCallsMean": 353,
+      "drawCallsP95": 353,
+      "trianglesMean": 202560,
+      "triangles": 202560,
+      "geometries": 298,
+      "textures": 16,
+      "programs": 30,
+      "pixelRatio": 2,
+      "domLabels": 6,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "errors": []
+    },
+    {
+      "scene": "rain-street",
+      "query": "minute=780&weather=rain&season=autumn&view=street&quality=high",
+      "fps": 60,
+      "frameMs": {
+        "mean": 16.67,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "sd": 0.06
+      },
+      "longFrames": {
+        "over20": 0,
+        "over33": 0,
+        "frames": 720
+      },
+      "cpuMs": {
+        "mean": 1.79,
+        "p95": 2.8,
+        "max": 3.4
+      },
+      "drawCalls": 130,
+      "drawCallsMean": 130,
+      "drawCallsP95": 130,
+      "trianglesMean": 142628,
+      "triangles": 142628,
+      "geometries": 298,
+      "textures": 16,
+      "programs": 30,
+      "pixelRatio": 2,
+      "domLabels": 39,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "errors": []
+    }
+  ]
+}

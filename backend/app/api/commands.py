@@ -1,0 +1,51 @@
+"""Submitting commands to the simulation and waiting for their outcome."""
+
+from __future__ import annotations
+
+import asyncio
+import time
+
+from fastapi import HTTPException
+
+from ..infra.aio import blocking
+from ..infra.config import settings
+from ..runtime import rt
+from ..sim import store
+
+# Commands a logged-in player may send for themselves.
+PLAYER_COMMANDS = {
+    "act", "cancel", "wake", "control", "plan", "contract", "book.post", "book.cancel",
+    "propose", "vote", "twin.approve", "twin.reject", "twin.undo", "say",
+}
+
+
+async def submit(payload: dict, user_id: str | None, *, wait: bool = True) -> dict:
+    cid = await blocking(store.submit, payload, user_id)
+    if rt.host is not None:
+        rt.host.poke()
+    if not wait:
+        return {"id": cid, "status": "pending"}
+    end = time.monotonic() + settings.command_timeout
+    delay = 0.02
+    while time.monotonic() < end:
+        row = await blocking(store.command, cid)
+        if row and row.status != "pending":
+            if row.status == "applied" and rt.mirror is not None and row.seq:
+                await rt.mirror.wait_for(row.seq, 2.0)
+                if rt.hub is not None:
+                    pass  # frames are pushed by the poller
+            return {"id": cid, "status": row.status, "result": row.result, "error": row.error, "seq": row.seq}
+        await asyncio.sleep(delay)
+        delay = min(0.2, delay * 1.5)
+    raise HTTPException(504, "小镇暂时没有响应，请稍后再试")
+
+
+async def player_command(user_id: str, body: dict) -> dict:
+    if not isinstance(body, dict) or body.get("type") not in PLAYER_COMMANDS:
+        raise HTTPException(400, "不支持的操作")
+    payload = {k: v for k, v in body.items() if k not in ("agent", "source")}
+    payload["agent"] = user_id
+    out = await submit(payload, user_id)
+    if out["status"] == "rejected":
+        raise HTTPException(409, out["error"] or "操作未被接受")
+    return out

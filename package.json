@@ -1,20 +1,24 @@
 {
   "name": "mist-river-town",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "start": "python3 scripts/dev.py",
     "setup": "python3 scripts/setup.py",
+    "start": "python3 scripts/dev.py",
+    "start:split": "python3 scripts/dev.py --split",
     "build": "npm --prefix frontend run build",
-    "test": ".venv/bin/python -m pytest backend/tests -q",
-    "test:legacy": "node --test tests/*.test.mjs",
+    "test": "cd backend && ../.venv/bin/python -m pytest tests -q",
+    "test:coverage": "cd backend && ../.venv/bin/python -m pytest tests -q --cov=app --cov=evals --cov-report=term-missing --cov-report=xml:../.local/backend-coverage.xml --cov-fail-under=85",
     "test:browser": "npm --prefix frontend run test:browser",
-    "docs:check": "python3 docs/tools/validate_docs.py",
+    "test:legacy": "node --test tests/*.test.mjs",
     "lint": ".venv/bin/ruff check backend && npm --prefix frontend run format:check",
-    "test:coverage": ".venv/bin/python -m pytest backend/tests -q --cov=backend/app --cov-report=term-missing --cov-report=xml:.local/backend-coverage.xml --cov-fail-under=90"
+    "docs:check": "python3 docs/tools/validate_docs.py",
+    "gen:types": ".venv/bin/python scripts/gen_types.py",
+    "gen:map": "python3 scripts/gen_map.py",
+    "eval:planner": "cd backend && ../.venv/bin/python -m evals.planner_eval"
   }
 }

@@ -1,0 +1,214 @@
+"""Event log, snapshots and the command inbox (synchronous; call via `blocking`)."""
+
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass
+
+from sqlalchemy import delete, func, or_, select
+
+from ..infra.db import Session
+from ..infra.models import Command, EventRow, Lease, Snapshot
+from ..kernel import copy_world, new_world, replay
+
+FEED_HIDDEN = frozenset({"tick", "tick.end", "sys", "sys.error", "think.request"})
+# Events only their actor may read (plans, twin requests, contract and failure details).
+OWNER_ONLY = frozenset({"plan", "plan.paused", "plan.finished", "contract", "twin.ask", "twin.approved",
+                        "twin.rejected", "twin.undo", "action.blocked", "think"})
+SHARED_TYPES = ("action.done", "book.trade", "family.dinner", "festival", "flood")
+
+
+@dataclass
+class Batch:
+    events: list[dict]
+    command_id: int | None = None
+
+
+def head_seq() -> int:
+    with Session() as db:
+        return db.scalar(select(func.max(EventRow.seq))) or 0
+
+
+def ensure_world(seed: int) -> None:
+    """Create the genesis snapshot (seq 0) for an empty database."""
+    with Session() as db:
+        if db.scalar(select(func.count()).select_from(Snapshot)):
+            return
+        db.add(Snapshot(seq=0, tick=0, state=new_world(seed)))
+        db.commit()
+
+
+def load_world(at_seq: int | None = None) -> tuple[dict, int]:
+    """Latest snapshot at or before `at_seq`, then replay the following events."""
+    with Session() as db:
+        q = select(Snapshot).order_by(Snapshot.seq.desc())
+        if at_seq is not None:
+            q = q.where(Snapshot.seq <= at_seq)
+        snap = db.scalars(q.limit(1)).first()
+        if snap is None:
+            raise RuntimeError("世界尚未初始化")
+        world = copy_world(snap.state)
+        seq = snap.seq
+        q = select(EventRow).where(EventRow.seq > seq).order_by(EventRow.seq)
+        if at_seq is not None:
+            q = q.where(EventRow.seq <= at_seq)
+        for row in db.scalars(q).yield_per(2000):
+            replay(world, [{"ops": row.ops}])
+            seq = row.seq
+    return world, seq
+
+
+def state_at_tick(tick: int) -> tuple[dict, int]:
+    """Rebuild the world as it was at the end of `tick` (for the history scrubber)."""
+    with Session() as db:
+        snap = db.scalars(select(Snapshot).where(Snapshot.tick <= tick).order_by(Snapshot.seq.desc()).limit(1)).first()
+        if snap is None:
+            snap = db.scalars(select(Snapshot).order_by(Snapshot.seq).limit(1)).first()
+        world = copy_world(snap.state)
+        seq = snap.seq
+        q = select(EventRow).where(EventRow.seq > snap.seq, EventRow.tick <= tick).order_by(EventRow.seq)
+        for row in db.scalars(q).yield_per(2000):
+            replay(world, [{"ops": row.ops}])
+            seq = row.seq
+    return world, seq
+
+
+def tick_range() -> dict:
+    with Session() as db:
+        first = db.scalar(select(func.min(Snapshot.tick))) or 0
+        last = db.scalar(select(func.max(EventRow.tick))) or first
+        snaps = list(db.scalars(select(Snapshot.tick).order_by(Snapshot.tick)))
+    return {"first": first, "last": last, "snapshots": snaps}
+
+
+def commit(batches: list[Batch], results: list[tuple[int, str, dict | None, str | None]],
+           snapshot: dict | None) -> int:
+    """Persist events, command outcomes and an optional snapshot in one transaction."""
+    with Session() as db:
+        last = db.scalar(select(func.max(EventRow.seq))) or 0
+        seq_by_command: dict[int, int] = {}
+        for batch in batches:
+            for e in batch.events:
+                last += 1
+                db.add(EventRow(seq=last, tick=e["tick"], type=e["type"], actor=e["actor"], text=e["text"],
+                                data=e["data"], ops=e["ops"], command_id=batch.command_id))
+            if batch.command_id is not None:
+                seq_by_command[batch.command_id] = last
+        for cid, status, result, error in results:
+            row = db.get(Command, cid)
+            if row:
+                row.status, row.result, row.error = status, result, error
+                row.seq = seq_by_command.get(cid, last)
+        if snapshot is not None:
+            db.merge(Snapshot(seq=last, tick=snapshot["tick"], state=snapshot))
+        db.commit()
+        return last
+
+
+def submit(payload: dict, user_id: str | None = None) -> int:
+    with Session() as db:
+        row = Command(payload=payload, user_id=user_id)
+        db.add(row)
+        db.commit()
+        return row.id
+
+
+def pending(limit: int = 50) -> list[tuple[int, dict]]:
+    with Session() as db:
+        rows = db.scalars(select(Command).where(Command.status == "pending").order_by(Command.id).limit(limit))
+        return [(r.id, r.payload) for r in rows]
+
+
+def command(cid: int) -> Command | None:
+    with Session() as db:
+        return db.get(Command, cid)
+
+
+def prune_commands(older_than: float = 3600) -> None:
+    with Session() as db:
+        db.execute(delete(Command).where(Command.status != "pending", Command.created < time.time() - older_than))
+        db.commit()
+
+
+def events_after(seq: int, limit: int = 5000) -> list[dict]:
+    with Session() as db:
+        rows = db.scalars(select(EventRow).where(EventRow.seq > seq).order_by(EventRow.seq).limit(limit))
+        return [row_to_event(r) for r in rows]
+
+
+def row_to_event(r: EventRow, with_ops: bool = True) -> dict:
+    out = {"seq": r.seq, "tick": r.tick, "type": r.type, "actor": r.actor, "text": r.text, "data": r.data}
+    if with_ops:
+        out["ops"] = r.ops
+    return out
+
+
+def feed(*, before: int | None = None, limit: int = 50, actor: str | None = None,
+         types: list[str] | None = None, involving: str | None = None, since_tick: int | None = None,
+         viewer: str | None = None) -> list[dict]:
+    """Readable events for logs, digests and the newspaper (no ops, no tick noise).
+
+    With a `viewer`, owner-only events of other residents are left out.
+    """
+    with Session() as db:
+        q = select(EventRow).where(EventRow.type.not_in(FEED_HIDDEN), EventRow.text != "")
+        if viewer is not None:
+            q = q.where(or_(EventRow.type.not_in(OWNER_ONLY), EventRow.actor == viewer))
+        if before:
+            q = q.where(EventRow.seq < before)
+        if actor:
+            q = q.where(EventRow.actor == actor)
+        if types:
+            q = q.where(EventRow.type.in_(types))
+        if since_tick is not None:
+            q = q.where(EventRow.tick >= since_tick)
+        if not involving:
+            rows = list(db.scalars(q.order_by(EventRow.seq.desc()).limit(limit)))
+            return [row_to_event(r, with_ops=False) for r in rows]
+        own = list(db.scalars(q.where(EventRow.actor == involving).order_by(EventRow.seq.desc()).limit(limit)))
+        shared = q.where(EventRow.type.in_(SHARED_TYPES), EventRow.actor != involving)
+        others = [r for r in db.scalars(shared.order_by(EventRow.seq.desc()).limit(limit * 8))
+                  if involving in _parties(row_to_event(r, with_ops=False))]
+    rows = sorted(own + others, key=lambda r: -r.seq)[:limit]
+    return [row_to_event(r, with_ops=False) for r in rows]
+
+
+def _parties(e: dict) -> set[str]:
+    d = e["data"] or {}
+    found = {d.get(k) for k in ("partner", "buyer", "seller") if d.get(k)}
+    found.update(d.get("participants") or [])
+    found.update(d.get("members") or [])
+    return found
+
+
+def events_between(tick_from: int, tick_to: int, types: list[str] | None = None) -> list[dict]:
+    with Session() as db:
+        q = select(EventRow).where(EventRow.tick >= tick_from, EventRow.tick <= tick_to,
+                                   EventRow.type.not_in(FEED_HIDDEN))
+        if types:
+            q = q.where(EventRow.type.in_(types))
+        return [row_to_event(r, with_ops=False) for r in db.scalars(q.order_by(EventRow.seq))]
+
+
+# --- single-writer lease ------------------------------------------------------------
+
+def acquire_lease(owner: str, ttl: float = 15) -> bool:
+    with Session() as db:
+        row = db.get(Lease, 1)
+        now = time.time()
+        if row is None:
+            db.add(Lease(id=1, owner=owner, expires=now + ttl))
+        elif row.owner == owner or row.expires < now:
+            row.owner, row.expires = owner, now + ttl
+        else:
+            return False
+        db.commit()
+        return True
+
+
+def release_lease(owner: str) -> None:
+    with Session() as db:
+        row = db.get(Lease, 1)
+        if row and row.owner == owner:
+            row.expires = 0
+            db.commit()

@@ -1,0 +1,390 @@
+/*
+ * 雾河镇 v3 interface: the v2 "black line + sticker" language over the 3D town.
+ * White surfaces, crisp 1.5px ink outlines, solid offset shadows, a few bright
+ * sticker colours (lime for "this one", yellow for time, pink/blue for marks).
+ */
+:root {
+  color-scheme: light;
+  /* surfaces and ink */
+  --surface: #ffffff;
+  --surface-soft: #fffdf5;
+  --surface-muted: #f5f5ed;
+  --ink: #161616;
+  --text: #252525;
+  --muted: #626262;
+  --faint: #8a8a8a;
+  --border: #202020;
+  --border-subtle: #e2e2da;
+  --field-border: #454545;
+  /* stickers */
+  --lime: #d5f267;
+  --pink: #f4b8d0;
+  --blue: #c4e6f4;
+  --yellow: #fff0a8;
+  --red: #e5484d;
+  --red-ink: #b42318;
+  --green: #2f7d4a;
+  --gold: #a87a2a;
+  --shadow: 3px 3px 0 var(--ink);
+  --shadow-lg: 5px 5px 0 var(--ink);
+  --radius: 12px;
+  --radius-lg: 16px;
+  --sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  --t-xs: 12px;
+  --t-s: 13px;
+  --t-m: 14px;
+  --t-l: 17px;
+  --t-xl: 22px;
+  --t-xxl: 30px;
+
+  /* Legacy names used inside panel styles, remapped to the new language. */
+  --paper: var(--surface);
+  --paper-2: var(--surface-muted);
+  --paper-3: var(--surface-soft);
+  --ink-2: var(--muted);
+  --ink-3: var(--faint);
+  --line: var(--border-subtle);
+  --seal: var(--red);
+  --seal-dark: var(--red-ink);
+  --dai: #2e6f8e;
+  --dai-2: #1f4f66;
+  --moss: var(--green);
+  --water: #5f8f8c;
+  --song: var(--sans);
+  --hei: var(--sans);
+  --paper-grain: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #e8ece8;
+  color: var(--text);
+  font: 400 var(--t-m) / 1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+h2,
+h3 {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: var(--t-xl);
+}
+h3 {
+  font-size: var(--t-l);
+}
+
+.muted {
+  color: var(--muted);
+}
+.faint {
+  color: var(--faint);
+}
+
+/* Big cards: the drawer, the login card, modals. */
+.mount {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Small floating cards: popovers, inline forms. */
+.slip {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* A quiet inner box (no shadow) for grouping inside panels. */
+.box {
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  background: var(--surface);
+}
+
+/* Buttons: white with an ink outline; black for the one main action. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.btn:hover:not(:disabled) {
+  background: var(--yellow);
+}
+.btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+}
+.btn:disabled {
+  background: var(--surface-muted);
+  color: var(--faint);
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
+}
+.btn.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.btn.primary:hover:not(:disabled) {
+  background: #303030;
+  box-shadow: 3px 3px 0 var(--lime);
+  transform: translate(-1px, -1px);
+}
+.btn.primary:disabled {
+  background: var(--surface-muted);
+  border-color: var(--border-subtle);
+  color: var(--faint);
+}
+.btn.lime {
+  background: var(--lime);
+}
+.btn.small {
+  min-height: 30px;
+  padding: 3px 11px;
+  font-size: var(--t-s);
+  border-radius: 8px;
+}
+.btn.quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.btn.quiet:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--surface-muted);
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  border-color: var(--border);
+  color: var(--ink);
+  background: var(--yellow);
+}
+
+.field {
+  display: grid;
+  gap: 5px;
+  font-size: var(--t-s);
+  font-weight: 600;
+  color: var(--text);
+}
+.field input,
+.field select,
+.field textarea,
+.input {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 11px;
+  border: 1.5px solid var(--field-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--t-m);
+  font-weight: 400;
+}
+.field textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+.field input::placeholder,
+.field textarea::placeholder,
+.input::placeholder {
+  color: var(--faint);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.between {
+  justify-content: space-between;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+.stack {
+  display: grid;
+  gap: 14px;
+}
+.rule {
+  border: 0;
+  border-top: 1.5px solid var(--border-subtle);
+  margin: 14px 0;
+}
+
+/* Progress bars, outlined like v2. */
+.meter {
+  position: relative;
+  display: block;
+  height: 9px;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.meter > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink);
+  transition: width 0.5s ease;
+}
+.meter.warn > i {
+  background: var(--red);
+}
+.meter.good > i {
+  background: var(--ink);
+}
+.meter.lime > i {
+  background: var(--lime);
+  border-right: 1.5px solid var(--border);
+}
+
+/* Small rounded tags. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding: 0 9px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.chip.seal,
+.chip.lime {
+  background: var(--lime);
+}
+.chip.yellow {
+  background: var(--yellow);
+}
+.chip.pink {
+  background: var(--pink);
+}
+.chip.blue {
+  background: var(--blue);
+}
+.chip.quiet {
+  border-color: var(--border-subtle);
+  color: var(--muted);
+}
+
+.empty {
+  padding: 22px 8px;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--t-s);
+}
+
+/* The hand-drawn pink underline under titles (from v2). */
+.marked {
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+}
+.marked::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: 35%;
+  bottom: 1px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--pink);
+  z-index: -1;
+  transform: rotate(-1.2deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Harvest chips flying from the map into the purse (ui/fly.ts). */
+.fly-chip {
+  position: fixed;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--ink);
+  border-radius: 7px;
+  box-shadow: 2px 2px 0 var(--ink);
+  color: #fff;
+  font: 800 12px/1 var(--sans);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+.purse .chip-lg.got {
+  animation: purse-got 0.45s ease-out;
+}
+@keyframes purse-got {
+  35% {
+    transform: scale(1.14) rotate(-3deg);
+    background: var(--lime);
+  }
+}

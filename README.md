@@ -1,21 +1,21 @@
-# 雾河镇：多人数字分身生活空间
+# 雾河镇：江南水乡里的多人数字分身小镇
 
-六名小组成员登录同一个小镇，控制自己的居民，生产、交易、留言和共同建设。每个人可以连接自己的大模型，让 AI 把意图整理成行动计划；离线后只执行已有计划和规则，不继续发起模型请求。
+六名小组成员登录同一座三维水乡，控制自己的居民生产、交易、写信、议事和共同建设；十几位系统居民按各自的性格与作息生活。每个人可以接入自己的大模型，让 AI 帮忙排计划；离线时，分身按你亲手玩出来的习惯和你定下的委托契约继续生活，不再调用模型，回来时给你一封“离开期间”的信，可以批准或撤销它替你做的决定。
 
-当前是 **v2 本地可运行版本**，技术栈为 Vue 3 + TypeScript + Phaser 3、FastAPI + SQLAlchemy、SQLite、LangGraph。电脑端操作区采用白底黑线与少量贴纸色，地图为原创高清彩色场景。本仓库同时保留第06–09周课程材料、v1历史实现与当前v2代码。完整提交范围和阅读顺序见[本次交付目录](docs/submission-2026-11-20.md)。
+当前是 **v3**：Vue 3 + TypeScript + Three.js 三维场景，FastAPI + SQLAlchemy + LangGraph 后端，确定性事件日志内核。v2（二维地图 + 管理后台式界面）保留在 Git 的 `main` 分支历史中；第 06–09 周课程材料与 v1 实现照旧保留在本仓库。
 
-最新增量：[2026-11-21交付记录](docs/submission-2026-11-21.md)，包含天气、动态事件、住宅、睡眠、家庭、离线代理生活及音效等新增内容。
+![晨间的雾河镇](docs/v3/evidence/scene-day-overview.jpg)
 
 ## 本地启动
 
-需要 Node.js 22+、Python 3.12。首次运行：
+需要 Node.js 22+、Python 3.12+。
 
 ```sh
-npm run setup
-npm start
+npm run setup   # 首次：建虚拟环境、装依赖、建库与演示账号
+npm start       # 打开 http://127.0.0.1:5173
 ```
 
-打开 <http://127.0.0.1:5173>；接口文档在 <http://127.0.0.1:8000/docs>。`npm start` 检查端口占用，不会终止其他项目。停止后重新启动，世界从数据库继续，停服期间不补算时间。
+`npm run start:split` 会把模拟单独跑成一个进程、API 开两个 worker，用来验证可扩展的部署形态。v3 使用独立的数据库文件 `.local/town-v3.db`，不会改写 v2 的 `.local/town.db`；停服后再启动，小镇从事件日志继续，停服期间不补算时间。
 
 | 姓名 | 用户名 | 密码 |
 | --- | --- | --- |
@@ -28,72 +28,62 @@ npm start
 
 ## 可以做什么
 
-- **小镇生活**：六名玩家与六名系统居民共享地图；查看状态、手动行动、缩放和平移、跟随角色、导览与小地图定位，行动到达后结算。生活手册追踪六项目标、徽章和成长等级。
-- **邻里档案**：查看居民资产、活动、关系，定位角色；可前往指定邻居身边交流，到达后更新双方关系。
-- **生产与交付**：5个分区、21个地点与15种商品；采收、织布、制作家具、熬汤，在南岸交付站完成每日物资委托，实际消耗物资并领取报酬。详见[街区扩展](docs/v2/district-expansion.md)。
-- **集市交易**：购买、出售与补给；交易计入共同里程碑。
-- **合作订单**：发布采购并托管镇币，其他玩家交付，取消或到期退款；同一订单只支付一次。
-- **共同建设**：捐木材与镇币建设仓库，完成后全体背包容量由 30 增至 60。
-- **邻里留言**：给其他成员发送持久化私信。
-- **我的 AI 分身**：保存目标、模型连接、最多八步计划、保留余额和每日预算；选择规则托管、仅执行本轮或本人接管。
-- **进度与归档**：世界进度自动保存在服务器；创建、查看、导出和删除个人归档，恢复个人计划与规则。
-- **生活记录**：筛选与分页查看事件、个人成果、关系及小组共建情况；回归时展示离线行动摘要。
-
-个人归档不会回滚共享世界的资产，避免覆盖其他玩家进度。未配置模型也能手动操作、编辑计划和运行规则托管。
+- **水乡场景**：粉墙黛瓦、石拱桥、河雾、灯笼；昼夜、晴雨雪雾、四季随游戏时间变化。拖动平移、滚轮缩放、Q/E 旋转，双击居民跟随。
+- **生活**：采收、打鱼、砍柴、烘焙、织布、做家具；吃饭睡觉、翻修住宅、家人一起吃晚饭；交付站每日委托。
+- **集市**：与商行买卖（价格随库存和公库余钱浮动），或者在邻里订单簿挂单，价格合适自动成交。
+- **议事厅**：提议调整交易税、维护金、委托酬劳、集市日间隔，拨款修石桥、灯笼街、戏台、码头，或办一场灯会；所有居民投票。
+- **会自己生活的居民**：每人有性格、作息、记忆与人际关系，会聊天、传流言、送礼、串门、投票；小镇每天还有一张事件卡（商队、涨水、大雾、走水、干旱、新居民……）。
+- **我的分身**：排最多 8 步的计划，或让 AI 排；设定委托契约（保留余额、每日上限、禁售物资、最低卖价、超过多少先问我、投票方式）。
+- **雾河日报**：每天凌晨出版，回顾昨天的大事、行情与闲话。
+- **回看往日**：拖动时间轴，场景变为水墨色调，看到当时的小镇。
+- **信笺、生活手册、归档、小镇记事**；手机打开是轻量伴侣页。
 
 ## 模型连接
 
-在“我的 AI 分身”填写支持 OpenAI Chat Completions 格式的 HTTPS API 基础地址（如服务商提供的 `/v1` 地址）、API Key 和模型名称。系统会在基础地址后追加 `/chat/completions`。测试连接也调用一次模型。每次规划由玩家主动发起，不存在无限循环的后台模型调用。
+在“我的分身 → AI 规划”填写兼容 OpenAI Chat Completions 的 **HTTPS 基础地址**（服务商提供的 `/v1` 地址）、API Key 和模型名，系统请求 `基础地址/chat/completions`。密钥加密保存，只在你在线时调用，每人每天有调用上限。AI 只能从已有动作里排计划，由规则逐步校验后存入计划栏，何时执行由你决定。
 
-LangGraph 流程为上下文 → 模型 → 行动校验 → 保存计划；保存计划后由玩家启用执行。模型只规划已有动作，不能创建不存在的交易、替别人操作或改变规则。普通断线/退出会取消本地未完成请求，异常断网通过心跳租约识别；已发送给服务商的请求是否计费由服务商决定。
-
-**真实外部模型尚未联调**：目前验证了模拟模型响应、真实 LangGraph 流程和 HTTP 请求适配器。服务端持久化目前运行在本机，未部署到外部云端；PostgreSQL/Docker 配方已提供，尚未运行验收。
+可选的“小镇模型”（`.env` 里的 `TOWN_TOWN_MODEL_*`）用于系统居民的每日打算和日报润色；不配置时居民照常按规则生活，日报用模板编排。**真实外部模型尚未在本环境联调**，自动测试使用模拟的模型服务。
 
 ## 工程结构
 
 ```text
-frontend/src/
-  views/          九个业务页面与登录页
-  components/     布局、地图包装、居民检查器与弹窗
-  composables/    AI、留言、归档、记录、成长展示各自的状态与请求
-  stores/         会话、世界连接与页面编排
-  game/           场景编排、人物动画、环境动态与 art/ 原创美术
-  styles/         基础、布局、纸面线稿主题与游戏 HUD
 backend/app/
-  api/            HTTP / WebSocket 接口与认证依赖
-  services/       应用命令与运行时装配
-  domain/         行动、订单、托管调度、成长计数与业务不变量
-  ai/             LangGraph 规划与模型 HTTP 适配
-  infrastructure/ 阻塞任务协调、错误响应、结构迁移
-  bootstrap.py    启动迁移与数据初始化
-  runtime.py      世界事务、时钟与在线连接
-  models.py       数据模型
-  database.py     连接与会话
-backend/migrations/ Alembic 版本化结构升级
-backend/tests/    新版业务与接口测试
-frontend/tests/   多浏览器上下文联调
-scripts/          环境安装与本地启动
+  kernel/        确定性规则内核：事件、回放、内容表、需求、生产、市场、订单簿、议事、导演、社交、分身
+  minds/         居民心智：反射层打分、作息习惯、深思层（模型调用入口）
+  sim/           模拟宿主（唯一写者）、事件日志与快照、命令收件箱
+  api/           FastAPI 路由、实时连接与世界镜像、可见性投影
+  ai/            OpenAI 兼容接口、LangGraph 规划、小镇模型与日报
+  infra/         配置、数据库、加密
+  protocol.py    线上协议（生成前端类型的唯一来源）
+backend/evals/   AI 规划评测
+frontend/src/
+  world3d/       Three.js 水乡场景
+  ui/            日晷、人物卡、行动栏、竖排面板、日报、离开摘要、手机页
+  state/         数据仓库、实时连接、生成的协议类型
+shared/world-map.json   由 scripts/gen_map.py 生成的地图
 ```
 
-不以代码行数作为完成指标。模块依赖和扩展原则见[架构说明](docs/v2/architecture.md)。单个后端进程持有世界时钟，当前必须使用一个 worker。
+设计与架构见 [v3 文档索引](docs/v3/README.md) 与 [ADR-004](adr/ADR-004-v3-event-log-and-3d-town.md)。
 
-## 验证与设计资料
+## 检查
 
 ```sh
-npm test                 # v2 后端测试
-npm run test:coverage     # 后端覆盖率报告，90%门禁
-npm run build            # Vue 类型检查和构建
-npm run lint             # Ruff 与前端格式检查
-npm run test:browser      # 需先启动服务，并安装 Google Chrome；可用 TOWN_E2E_BASE_URL 指定独立测试服务
-npm run test:legacy       # v1 的 44 项规则回归
-npm run docs:check        # 文档结构与本地链接
+npm test                 # 后端测试
+npm run test:coverage    # 覆盖率门禁 85%
+npm run build            # 前端类型检查与构建
+npm run lint             # Ruff 与 Prettier
+npm run test:browser     # 需先 npm start：三维场景与界面流程
+npm run gen:types        # 修改 backend/app/protocol.py 后重新生成前端类型
+npm run eval:planner     # AI 规划评测（内置样例）
+npm run docs:check       # 文档结构与链接
+npm run test:legacy      # v1 规则回归
 ```
 
-[产品设计](docs/v2/product-design.md) · [新版 Spec](docs/v2/spec.md) · [系统架构](docs/v2/architecture.md) · [实现计划](docs/v2/implementation-plan.md) · [验证记录](docs/v2/verification.md) · [ADR-003](adr/ADR-003-shared-town-v2.md)
+每次检查的实际结果记录在 [v3 验证记录](docs/v3/verification.md)。
 
-## 课程文档与 v1 历史
+## 课程文档与历史版本
 
-第 06–09 周文档、五模块 Spec、十二项任务和 v1 原生 JavaScript 实现保留，方便对照课程交付；它们不是 v2 技术与功能约束。v2 基于用户明确提出的多人账号、Vue、游戏引擎、FastAPI、数据库及模型服务重新设计。
+第 06–09 周文档、五模块 Spec、十二项任务与 v1 原生 JavaScript 实现保留，方便对照课程交付；它们不是 v3 的技术与功能约束。
 
 | 历史材料 | 入口 |
 | --- | --- |
@@ -101,10 +91,12 @@ npm run docs:check        # 文档结构与本地链接
 | 07 原版 Spec | [v1 范围](spec/mvp1-scope.md)、[五模块 Spec](spec/README.md)、[冷启动记录](docs/test/cold-start-01.md) |
 | 08 原版架构 | [v1 架构](docs/architecture.md)、[ADR-001](adr/ADR-001-runtime-and-state.md)、[ADR-002](adr/ADR-002-atomicity-and-replay.md) |
 | 09 原版任务 | [十二项 Plan](plans/mvp1-plan.md)、[Issue 材料](plans/issues/README.md) |
-| 原版验收 | [交付检查表](docs/delivery-checklist.md)、[追踪矩阵](docs/traceability.md)、[v1 实现结果](docs/test/implementation-results.md) |
+| v2 | [产品设计](docs/v2/product-design.md)、[架构](docs/v2/architecture.md)、[ADR-003](adr/ADR-003-shared-town-v2.md)；代码见 Git `main` 分支 |
 
-`src/` 与 `tests/` 是保留的 v1；v2 正式源码在 `frontend/`、`backend/`。运行时数据库、密钥、日志与本地截图位于被 Git 忽略的 `.local/`。
+`src/` 与 `tests/` 是保留的 v1。运行时数据库、密钥与本地截图位于被 Git 忽略的 `.local/`。
 
-本地可靠性整改：[审查处理矩阵](docs/v2/review-response.md) · [运行、指标与备份](docs/v2/operations.md) · [后端工程审查与整改](docs/v2/backend-engineering.md)。
+### 调整水乡节奏与画质
 
-当前地图扩展：[东岸、南岸营地与资源循环](docs/v2/map-expansion.md)。
+默认一个完整游戏日约现实 30 分钟。复制 `.env.example` 为 `.env` 后修改 `TOWN_DAY_MINUTES=20`、`30` 或 `45`，重启服务生效；已有 `TOWN_TICK_SECONDS` 会优先覆盖日长，改用日长设置时删除该旧配置。行走独立以 `TOWN_STRIDE_SECONDS=0.5` 更新，操作、心跳与登录超时不会跟着变慢。生活手册中的“画面细节”可即时选择细腻、均衡或轻巧档。
+
+本轮画面、性能与节奏验证见 [续作验证记录](docs/v3/continuation-verification.md)。浏览器回归需使用独立测试数据库；可用 `TOWN_API_PROXY` 为单独启动的 Vite 指定测试后端，避免测试修改实际账号与存档。

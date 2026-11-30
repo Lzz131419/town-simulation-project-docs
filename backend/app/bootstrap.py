@@ -1,34 +1,60 @@
-"""Schema migrations and additive world initialization run before readiness."""
+"""Startup: migrate the schema, seed the six player accounts, create the genesis world."""
 
-from copy import deepcopy
-from .database import Session, engine
-from .models import User, World, Event
-from .catalog import MEMBERS, initial_world
-from .domain.migration import upgrade_world
-from .security import passwords
-from .infrastructure.migrations import migrate
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+
+from alembic import command
+from alembic.config import Config
+
+from .infra.config import database_url, settings
+from .infra.db import Session, engine
+from .infra.models import User
+from .infra.security import passwords
+from .kernel.content import PLAYERS
+from .sim import store
+
+log = logging.getLogger("town.boot")
+BACKEND = Path(__file__).resolve().parents[1]
 
 
-def initialize():
-    migrate(engine)
-    with Session.begin() as db:
-        for uid, name in MEMBERS:
-            if not db.get(User, uid):
+def migrate() -> None:
+    cfg = Config(str(BACKEND / "alembic.ini"))
+    cfg.set_main_option("script_location", str(BACKEND / "migrations"))
+    _refuse_foreign_schema(cfg)
+    command.upgrade(cfg, "head")
+
+
+def _refuse_foreign_schema(cfg: Config) -> None:
+    """A v2 database has its own Alembic history; never try to upgrade it in place."""
+    from alembic.script import ScriptDirectory
+    from sqlalchemy import inspect, text
+
+    known = {rev.revision for rev in ScriptDirectory.from_config(cfg).walk_revisions()}
+    with engine().connect() as conn:
+        if "alembic_version" not in inspect(conn).get_table_names():
+            return
+        current = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
+    if current and current not in known:
+        raise RuntimeError(
+            f"数据库 {database_url()} 来自旧版本（迁移版本 {current}），v3 不会改写它。"
+            "请把 TOWN_DATABASE_URL 指向新的文件（默认 sqlite:///.local/town-v3.db）。"
+        )
+
+
+def seed_users() -> None:
+    """Demo accounts use the pinyin name as both username and initial password."""
+    with Session() as db:
+        for uid, name in PLAYERS:
+            if db.get(User, uid) is None:
                 db.add(User(id=uid, name=name, password_hash=passwords.hash(uid)))
-        if not db.get(World, 1):
-            db.add(World(id=1, revision=0, data=initial_world()))
-            db.add(
-                Event(
-                    tick=0,
-                    actor_id="town",
-                    type="welcome",
-                    text="六位新邻居来到雾河镇。河畔集市正在筹备。",
-                    details={},
-                )
-            )
-        # Additive migration preserves every existing asset, plan and world tick.
-        row = db.get(World, 1)
-        data = deepcopy(row.data)
-        if upgrade_world(data):
-            row.data = data
-            row.revision += 1
+        db.commit()
+
+
+def initialize() -> None:
+    engine()
+    migrate()
+    seed_users()
+    store.ensure_world(settings.seed)
+    log.info("database ready")

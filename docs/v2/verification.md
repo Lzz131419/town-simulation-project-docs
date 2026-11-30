@@ -24,7 +24,7 @@
 2. 保存个人计划并开启规则托管，退出再登录，托管模式保持；随后手动接管。
 3. 两名成员通过界面发布并交付面包采购，验证托管扣款、唯一交付、买卖双方余额与买方物资变化。
 
-浏览器脚本在[测试文件](../../frontend/tests/browser.spec.ts)。测试使用本地演示账户与数据，不包含真实外部模型连接。
+浏览器脚本在测试文件（v2 代码，见 Git `main` 分支 `frontend/tests/browser.spec.ts`）。测试使用本地演示账户与数据，不包含真实外部模型连接。
 
 ## 验收追踪
 
@@ -44,7 +44,7 @@
 | V2-AC-14 | 成功/失败计数、徽章唯一发放、订单重复交付、旧字段兼容、迁移幂等、归档恢复不回退；浏览器采收达成徽章并刷新保留 |
 | V2-AC-15 | 指定目标到达后双向关系、无效/本人/离开目标拒绝、熟悉度上限；浏览器选择李展博交流并刷新保留 |
 
-后端测试入口：[world](../../backend/tests/test_world.py)、[agent](../../backend/tests/test_agent.py)、[lifecycle](../../backend/tests/test_lifecycle.py)。
+后端测试入口：world（v2 代码，见 Git `main` 分支 `backend/tests/test_world.py`）、agent（v2 代码，见 Git `main` 分支 `backend/tests/test_agent.py`）、lifecycle（v2 代码，见 Git `main` 分支 `backend/tests/test_lifecycle.py`）。
 
 ## 视觉检查
 

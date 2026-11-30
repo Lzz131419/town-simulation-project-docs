@@ -72,31 +72,28 @@ def main():
     before = fingerprint(backup)
     # All application paths resolve consistently, regardless of the caller's cwd.
     os.chdir(ROOT)
+    os.environ["TOWN_DATABASE_URL"] = "sqlite:///" + str(migrated)
+    sys.path.insert(0, str(ROOT / "backend"))
     from alembic.autogenerate import compare_metadata
     from alembic.migration import MigrationContext
-    from app.database import Base
-    from app.infrastructure.migrations import migrate
     from sqlalchemy import create_engine, text
 
-    from app import models  # noqa: F401
+    from app.bootstrap import migrate
+    from app.infra.models import Base
 
+    migrate()
+    after = fingerprint(migrated)
+    if before != after:
+        raise RuntimeError("Migration changed original table rows; source untouched")
+    migrate()
+    if fingerprint(migrated) != after:
+        raise RuntimeError("Repeated migration changed rows; source untouched")
     engine = create_engine("sqlite:///" + str(migrated))
     try:
-        migrate(engine)
-        after = fingerprint(migrated)
-        if before != after:
-            raise RuntimeError(
-                "Migration changed original table rows; source untouched"
-            )
-        migrate(engine)
-        if fingerprint(migrated) != after:
-            raise RuntimeError("Repeated migration changed rows; source untouched")
         with engine.connect() as db:
             if compare_metadata(MigrationContext.configure(db), Base.metadata):
                 raise RuntimeError("Migrated schema differs from application models")
-            revision = db.execute(
-                text("SELECT version_num FROM alembic_version")
-            ).scalar()
+            revision = db.execute(text("SELECT version_num FROM alembic_version")).scalar()
     finally:
         engine.dispose()
     report = {

@@ -58,7 +58,7 @@
 | SQLite真实存档副本迁移 | 无损、可重复、schema匹配 | [迁移结果](evidence/backend-audit-migration.json) |
 | 本地服务加载与连续tick | 健康检查通过，预览5173可访问 | [服务检查](evidence/backend-audit-local-smoke.json) |
 
-新增测试入口：[test_backend_engineering.py](../../backend/tests/test_backend_engineering.py)。模型HTTP测试使用模拟响应，没有消费真实模型Token。覆盖率是语句覆盖率，不能据此推断高并发、故障恢复或模型输出质量已经全面验证。
+新增测试入口：test_backend_engineering.py（v2 代码，见 Git `main` 分支 `backend/tests/test_backend_engineering.py`）。模型HTTP测试使用模拟响应，没有消费真实模型Token。覆盖率是语句覆盖率，不能据此推断高并发、故障恢复或模型输出质量已经全面验证。
 
 ## 下一阶段的明确边界
 

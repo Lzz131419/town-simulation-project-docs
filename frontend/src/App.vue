@@ -1,85 +1,64 @@
-<script setup lang="ts">
-import { provide, onMounted, onBeforeUnmount, computed } from "vue";
-import { LoaderCircle, WifiOff, Check, X } from "lucide-vue-next";
-import { createTownStore, townKey } from "./stores/town";
-import LoginView from "./views/LoginView.vue";
-import TownView from "./views/TownView.vue";
-import ResidentsView from "./views/ResidentsView.vue";
-import MarketView from "./views/MarketView.vue";
-import OrdersView from "./views/OrdersView.vue";
-import ProjectView from "./views/ProjectView.vue";
-import MessagesView from "./views/MessagesView.vue";
-import AgentView from "./views/AgentView.vue";
-import ArchivesView from "./views/ArchivesView.vue";
-import ReportView from "./views/ReportView.vue";
-import ShellSidebar from "./components/layout/ShellSidebar.vue";
-import ShellHeader from "./components/layout/ShellHeader.vue";
-import ReturnDialog from "./components/dialogs/ReturnDialog.vue";
-import PlaceDialog from "./components/dialogs/PlaceDialog.vue";
-import ArchiveDialog from "./components/dialogs/ArchiveDialog.vue";
-const store = createTownStore();
-provide(townKey, store);
-const {
-  booting,
-  user,
-  world,
-  me,
-  view,
-  focus,
-  connected,
-  page,
-  toast,
-  error,
-  bootError,
-} = store;
-const views = {
-  residents: ResidentsView,
-  market: MarketView,
-  orders: OrdersView,
-  project: ProjectView,
-  messages: MessagesView,
-  agent: AgentView,
-  archives: ArchivesView,
-  report: ReportView,
-};
-const currentView = computed(() => views[view.value as keyof typeof views]);
-onMounted(store.initialize);
-onBeforeUnmount(store.dispose);
-</script>
 <template>
-  <div v-if="booting" class="boot">
-    <LoaderCircle class="spin" />正在连接雾河镇
-  </div>
-  <main v-else-if="bootError" class="connection-error" role="alert">
-    <WifiOff :size="32" />
-    <h1>暂时连接不上小镇</h1>
-    <p>{{ bootError }}</p>
-    <button class="primary" @click="store.initialize">重新连接</button>
-  </main>
-  <LoginView v-else-if="!user" />
-  <div
-    v-else-if="world && me"
-    class="app-shell"
-    :class="{ 'map-focus': focus }"
-  >
-    <ShellSidebar /><ShellHeader />
-    <main class="main-area">
-      <div v-if="!connected" class="connection-banner">
-        <WifiOff :size="15" />连接暂时断开，角色将执行已有计划与规则。正在重连…
-      </div>
-      <TownView v-if="view === 'town'" />
-      <section v-else class="workspace-page">
-        <div class="page-heading">
-          <h1>{{ page?.label }}</h1>
-        </div>
-        <component :is="currentView" />
-      </section>
-    </main>
-    <ReturnDialog /><PlaceDialog /><ArchiveDialog />
-  </div>
-  <Transition name="toast"
-    ><div v-if="toast" class="toast" :class="{ error }">
-      <X v-if="error" :size="17" /><Check v-else :size="17" />{{ toast }}
-    </div></Transition
-  >
+  <div v-if="!store.state.ready" class="boot"><span class="mark">雾</span>雾河镇</div>
+  <LoginScreen v-else-if="!store.state.user" />
+  <template v-else-if="store.world.value && store.map.value">
+    <Companion v-if="compact" />
+    <GameShell v-else />
+  </template>
+  <div v-else class="boot"><span class="mark">雾</span>正在进入小镇…</div>
 </template>
+
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from "vue";
+import { store } from "./state/store";
+import GameShell from "./ui/GameShell.vue";
+import LoginScreen from "./ui/LoginScreen.vue";
+import Companion from "./ui/mobile/Companion.vue";
+
+const compact = ref(false);
+function measure(): void {
+  compact.value = location.hash === "#/m" || window.innerWidth < 720;
+}
+onMounted(() => {
+  measure();
+  window.addEventListener("resize", measure);
+  window.addEventListener("hashchange", measure);
+  void store.init();
+});
+onBeforeUnmount(() => {
+  window.removeEventListener("resize", measure);
+  window.removeEventListener("hashchange", measure);
+});
+</script>
+
+<style scoped>
+.boot {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--surface-soft);
+}
+.mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  background: var(--lime);
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(-6deg);
+  animation: bob 1.4s ease-in-out infinite;
+}
+@keyframes bob {
+  50% {
+    transform: rotate(4deg) translateY(-3px);
+  }
+}
+</style>
