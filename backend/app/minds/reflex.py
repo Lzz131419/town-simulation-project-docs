@@ -138,6 +138,7 @@ def candidates(w: dict, a: dict, rand: Rand) -> list[tuple[float, dict, int]]:
         if value is None:
             continue
         score = 38 + min(30, value * 8) + (16 if kind == job else 0)
+        score += _public_work_bonus(w, a, kind)
         add(score * fw["production"] + 8, {"type": kind}, "production")
 
     used, cap = inv.total(a["inventory"]), capacity(w, a)
@@ -267,6 +268,8 @@ def best_sale(w: dict, a: dict) -> dict | None:
             have -= keep_food
         if a["kind"] == "npc" and a["job"] and item in RECIPES.get(a["job"], {}).get("inputs", {}):
             have -= 4  # keep raw materials for their own craft
+        if a["kind"] == "npc" and _can_contribute(a):
+            have -= _project_reserve(w, item)
         if have <= 0 or item == "tool":
             continue
         if a["kind"] == "player":
@@ -349,10 +352,9 @@ def _upgrade_ready(w: dict, a: dict) -> int:
 
 
 def _donation(w: dict, a: dict) -> dict | None:
-    if a["personality"] not in ("generous", "diligent", "sociable") and a["kind"] != "player" \
-            and a["job"] not in ("chop", "craft", "weave"):
+        if not _can_contribute(a):
         return None
-    # Projects closest to completion first.
+        # Projects closest to completion first.
     order = sorted(PROJECTS, key=lambda pid: (-_completion(w, pid), pid))
     for pid in order:
         state = w["projects"][pid]
@@ -426,3 +428,36 @@ def _instant(tx: Tx, rand: Rand, aid: str, source: str) -> None:
             return
         except RuleError:
             continue
+
+
+
+def _can_contribute(a: dict) -> bool:
+    return (a["kind"] == "player" or a["personality"] in ("generous", "diligent", "sociable")
+            or a["job"] in ("chop", "craft", "weave"))
+
+
+def _project_reserve(w: dict, item: str) -> int:
+    """Keep enough project goods out of the merchant's sale flow to make a donation."""
+    remaining = 0
+    for pid, spec in PROJECTS.items():
+        project = w["projects"][pid]
+        if project["done"]:
+            continue
+        remaining += max(0, spec["needs"].get(item, 0) - project["progress"].get(item, 0))
+    return min(remaining, 6)
+
+
+def _public_work_bonus(w: dict, a: dict, kind: str) -> float:
+    """Favor making goods the residents can pledge toward unfinished town projects."""
+    if a["kind"] != "npc" or not _can_contribute(a):
+        return 0
+    outputs = RECIPES[kind]["outputs"]
+    bonus = 0.0
+    for item, quantity in outputs.items():
+        reserve = _project_reserve(w, item)
+        pledged = sum(inv.qty(other["inventory"], item) for other in w["agents"].values()
+                      if other["kind"] == "npc" and _can_contribute(other))
+        shortage = max(0, reserve - pledged)
+        if shortage:
+            bonus += min(quantity, shortage) * 10
+    return min(36, bonus)
