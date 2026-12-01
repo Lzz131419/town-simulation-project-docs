@@ -19,6 +19,7 @@
     "docs:check": "python3 docs/tools/validate_docs.py",
     "gen:types": ".venv/bin/python scripts/gen_types.py",
     "gen:map": "python3 scripts/gen_map.py",
-    "eval:planner": "cd backend && ../.venv/bin/python -m evals.planner_eval"
+    "eval:planner": "cd backend && ../.venv/bin/python -m evals.planner_eval",
+    "eval:economy": "cd backend && ../.venv/bin/python -m evals.economy_eval"
   }
 }
