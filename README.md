@@ -100,3 +100,12 @@ npm run test:legacy      # v1 规则回归
 默认一个完整游戏日约现实 30 分钟。复制 `.env.example` 为 `.env` 后修改 `TOWN_DAY_MINUTES=20`、`30` 或 `45`，重启服务生效；已有 `TOWN_TICK_SECONDS` 会优先覆盖日长，改用日长设置时删除该旧配置。行走独立以 `TOWN_STRIDE_SECONDS=0.5` 更新，操作、心跳与登录超时不会跟着变慢。生活手册中的“画面细节”可即时选择细腻、均衡或轻巧档。
 
 本轮画面、性能与节奏验证见 [续作验证记录](docs/v3/continuation-verification.md)。浏览器回归需使用独立测试数据库；可用 `TOWN_API_PROXY` 为单独启动的 Vite 指定测试后端，避免测试修改实际账号与存档。
+
+
+## 长期经济评估
+
+运行多随机种子的 60 天经济模拟，检查项目进度、市场与公库资金是否持续运行：
+
+```sh
+npm run eval:economy -- --days 60 --seeds 42,73
+```
