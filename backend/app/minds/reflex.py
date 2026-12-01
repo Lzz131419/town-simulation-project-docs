@@ -352,9 +352,9 @@ def _upgrade_ready(w: dict, a: dict) -> int:
 
 
 def _donation(w: dict, a: dict) -> dict | None:
-        if not _can_contribute(a):
+    if not _can_contribute(a):
         return None
-        # Projects closest to completion first.
+    # Projects closest to completion first.
     order = sorted(PROJECTS, key=lambda pid: (-_completion(w, pid), pid))
     for pid in order:
         state = w["projects"][pid]
