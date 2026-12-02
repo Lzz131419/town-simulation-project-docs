@@ -23,6 +23,7 @@ def tick(tx: Tx, *, walk: bool = True) -> None:
     tx.emit("tick", None, "", tick=t, clock=clock.label(t))
     if clock.is_midnight(t):
         rollover(tx, rand)
+    weather.clear_fog(tx)
     if clock.minute_of_day(t) % 60 == 0:
         _guarded(tx, hooks.hourly, rand, "hourly")
     civic.settle_flood(tx)

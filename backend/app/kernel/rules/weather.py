@@ -17,8 +17,6 @@ def advance_climate(tx: Tx, rand: Rand) -> None:
     w = tx.state
     previous = w["weather"] if w["weather"] in balance.weather.transitions else "cloudy"
     nxt = rand.weighted("weather", balance.weather.transitions[previous])
-    if w["director"]["fog"] and nxt in ("sunny", "cloudy"):
-        nxt = "fog"
     if nxt != w["weather"]:
         tx.set(["weather"], nxt)
     tx.emit("weather", None, f"今日天气：{WEATHER[nxt]}", weather=nxt, previous=w["weather"])
@@ -26,6 +24,22 @@ def advance_climate(tx: Tx, rand: Rand) -> None:
     if season != w["season"]:
         tx.set(["season"], season)
         tx.emit("season", None, f"季节更替：{clock.SEASON_NAMES[season]}季到了", season=season)
+
+
+def clear_fog(tx: Tx) -> None:
+    """Daily fog cards start at midnight; clear them once their short window ends.
+
+    Deriving expiry from the game clock also clears pre-existing all-day fog
+    saves without adding fields or rewriting recorded events.
+    """
+    w = tx.state
+    if clock.minute_of_day(w["tick"]) < balance.director.fog_end_hour * 60:
+        return
+    if w["director"]["fog"]:
+        tx.set(["director", "fog"], False)
+    if w["weather"] == "fog":
+        tx.set(["weather"], "cloudy")
+        tx.emit("weather", None, "河雾散去，转为多云", weather="cloudy", previous="fog")
 
 
 def production(w: dict, kind: str, outputs: dict[str, int]) -> tuple[dict[str, int], list[str]]:

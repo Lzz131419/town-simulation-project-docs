@@ -20,7 +20,6 @@ interface Key {
   top: string;
   horizon: string;
   night: number;
-  mist: number;
   exposure: number;
 }
 
@@ -36,7 +35,6 @@ const KEYS: Key[] = [
     top: "#0c1430",
     horizon: "#27345a",
     night: 1,
-    mist: 0.32,
     exposure: 0.95,
   },
   {
@@ -50,7 +48,6 @@ const KEYS: Key[] = [
     top: "#141d3d",
     horizon: "#3b4670",
     night: 0.95,
-    mist: 0.45,
     exposure: 0.95,
   },
   {
@@ -64,7 +61,6 @@ const KEYS: Key[] = [
     top: "#7d9bc4",
     horizon: "#f2c6b0",
     night: 0.45,
-    mist: 0.75,
     exposure: 1.0,
   },
   {
@@ -78,7 +74,6 @@ const KEYS: Key[] = [
     top: "#8fb7d3",
     horizon: "#eef0e6",
     night: 0,
-    mist: 0.3,
     exposure: 1.0,
   },
   {
@@ -92,7 +87,6 @@ const KEYS: Key[] = [
     top: "#86b4d6",
     horizon: "#eef3ee",
     night: 0,
-    mist: 0.06,
     exposure: 1.0,
   },
   {
@@ -106,7 +100,6 @@ const KEYS: Key[] = [
     top: "#8ab3d2",
     horizon: "#f1eee3",
     night: 0,
-    mist: 0.08,
     exposure: 1.0,
   },
   {
@@ -120,7 +113,6 @@ const KEYS: Key[] = [
     top: "#6f8fbf",
     horizon: "#f6bf8f",
     night: 0.25,
-    mist: 0.3,
     exposure: 1.02,
   },
   {
@@ -134,7 +126,6 @@ const KEYS: Key[] = [
     top: "#2e3c6e",
     horizon: "#b07a7a",
     night: 0.7,
-    mist: 0.32,
     exposure: 0.98,
   },
   {
@@ -148,7 +139,6 @@ const KEYS: Key[] = [
     top: "#0f1736",
     horizon: "#2b3760",
     night: 1,
-    mist: 0.32,
     exposure: 0.95,
   },
   {
@@ -162,7 +152,6 @@ const KEYS: Key[] = [
     top: "#0c1430",
     horizon: "#27345a",
     night: 1,
-    mist: 0.32,
     exposure: 0.95,
   },
 ];
@@ -193,7 +182,6 @@ function sample(minute: number): Key & { c: Record<string, Color> } {
     sunI: lerp(a.sunI, b.sunI),
     hemiI: lerp(a.hemiI, b.hemiI),
     night: lerp(a.night, b.night),
-    mist: lerp(a.mist, b.mist),
     exposure: lerp(a.exposure, b.exposure),
     c: {
       sun: col("sun"),
@@ -269,7 +257,10 @@ export class Lighting {
     let sunI = k.sunI;
     let hemiI = k.hemiI;
     let density = 0.0042;
-    let mist = k.mist;
+    // A brief, soft dawn haze; ordinary days no longer carry all-day river mist.
+    const clockMinute = ((minute % 1440) + 1440) % 1440;
+    const dawn = Math.max(0, Math.min(1, (clockMinute - 330) / 30, (420 - clockMinute) / 60));
+    let mist = 0.18 * dawn * dawn * (3 - 2 * dawn);
     const fogCol = k.c.fog.clone();
     const top = k.c.top.clone();
     const horizon = k.c.horizon.clone();
@@ -287,19 +278,19 @@ export class Lighting {
       sunI *= 0.25;
       hemiI *= 0.85;
       density *= 1.6;
-      mist += 0.1;
+      mist = 0;
       dim(0.45, GREY);
     } else if (weather === "storm") {
       sunI *= 0.08;
       hemiI *= 0.6;
       density *= 2.8;
-      mist += 0.1;
+      mist = 0;
       dim(0.8, STORM);
     } else if (weather === "fog") {
-      sunI *= 0.35;
-      density *= 4.5;
-      mist = Math.min(1, mist + 0.5);
-      dim(0.6, FOG_WHITE);
+      sunI *= 0.65;
+      density *= 2.2;
+      mist = Math.max(mist, 0.22);
+      dim(0.3, FOG_WHITE);
     }
     if (season === "winter") {
       fogCol.lerp(WINTER_FOG, 0.15 * (1 - k.night));
