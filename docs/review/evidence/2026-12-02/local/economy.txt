@@ -1,0 +1,5 @@
+
+> mist-river-town@3.0.0 eval:economy
+> cd backend && ../.venv/bin/python -m evals.economy_eval --days 1 --seeds 7
+
+{"seed": 7, "days": 1, "elapsed_seconds": 0.25, "treasury_start": 2000, "treasury_end": 1969, "treasury_min": 1968, "projects_completed": {}, "project_contributions": {"bridge_repair": {"wood": 3}}, "produced": {"flax": 21, "fruit": 16, "grain": 162, "herb": 20, "honey": 14, "vegetable": 18, "wood": 33}, "market_stock": {"flax": 20, "cloth": 11, "wood": 62}, "resident_stock": {"flax": 21, "cloth": 0, "wood": 40}, "money_conserved": true}

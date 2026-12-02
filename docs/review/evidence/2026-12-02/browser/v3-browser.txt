@@ -1,0 +1,36 @@
+
+> mist-river-town@3.0.0 test:browser
+> npm --prefix frontend run test:browser --reporter=line
+
+
+> mist-river-town-client@3.0.0 test:browser
+> playwright test
+
+
+Running 21 tests using 1 worker
+
+(node:86482) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/game.spec.ts:15:1 › wrong password shows a clear message (9.1s)
+  ✓   2 tests/game.spec.ts:23:1 › the HUD shows the day, my resident and the panels (14.7s)
+  ✓   3 tests/game.spec.ts:32:1 › post and cancel an order in the market (13.0s)
+  ✓   4 tests/game.spec.ts:43:1 › save a plan and switch to plan mode (12.4s)
+  ✓   5 tests/game.spec.ts:51:1 › write a letter to another player (11.5s)
+  ✓   6 tests/game.spec.ts:59:1 › the default-password reminder shows and the password can be changed (12.5s)
+  ✓   7 tests/game.spec.ts:69:1 › phones get the light companion view (6.0s)
+  ✓   8 tests/pace.spec.ts:3:1 › quality changes keep selection, camera and weather usable (16.1s)
+  ✓   9 tests/pace.spec.ts:36:1 › slow live clock accepts commands promptly and walks between ticks (13.0s)
+  ✓  10 tests/pace.spec.ts:79:1 › jittered position packets keep walking continuous and route follows corners (3.0s)
+  ✓  11 tests/pace.spec.ts:139:1 › changing a destination ahead preserves forward movement (2.9s)
+  ✓  12 tests/scene.spec.ts:13:3 › scene renders: minute=540 (8.1s)
+  ✓  13 tests/scene.spec.ts:13:3 › scene renders: minute=1290&festival&built&season=summer (10.0s)
+  ✓  14 tests/scene.spec.ts:13:3 › scene renders: minute=780&weather=rain&season=autumn (8.3s)
+  ✓  15 tests/scene.spec.ts:13:3 › scene renders: minute=600&season=winter&weather=cloudy (7.7s)
+  ✓  16 tests/scene.spec.ts:13:3 › scene renders: minute=660&market&view=street&built&quality=low (6.0s)
+  ✓  17 tests/work.spec.ts:15:3 › work shows on the map: farm… (12.0s)
+  ✓  18 tests/work.spec.ts:15:3 › work shows on the map: bake… (14.3s)
+  ✓  19 tests/work.spec.ts:15:3 › work shows on the map: sell… (14.4s)
+  ✓  20 tests/work.spec.ts:15:3 › work shows on the map: browse… (14.2s)
+  ✓  21 tests/work.spec.ts:46:1 › town events render: levee, closed bridges, caravan, bees and fire (5.9s)
+
+  21 passed (3.6m)

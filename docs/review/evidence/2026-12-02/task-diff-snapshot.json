@@ -1,0 +1,171 @@
+[
+  {
+    "task": "T01",
+    "commit": "b690e5566f34ec0cbb327753a7b9708cc395d88f",
+    "files": [
+      "src/shared/core.mjs",
+      "src/shared/scenario.mjs",
+      "tests/shared.test.mjs"
+    ],
+    "allowed": [
+      "src/shared/",
+      "tests/shared.test.mjs"
+    ]
+  },
+  {
+    "task": "T02",
+    "commit": "1e32dd534307fd9e7b727acb70e66a29911d6021",
+    "files": [
+      "src/app/simulation.mjs",
+      "tests/world-control.test.mjs"
+    ],
+    "allowed": [
+      "src/app/",
+      "tests/world-control.test.mjs"
+    ]
+  },
+  {
+    "task": "T03",
+    "commit": "75f533251537931249525e1cef5778da9d035d73",
+    "files": [
+      "src/index.html",
+      "src/ui/main.mjs",
+      "src/ui/style.css",
+      "tests/observer-ui.test.mjs"
+    ],
+    "allowed": [
+      "src/ui/",
+      "src/index.html",
+      "tests/observer-ui.test.mjs"
+    ]
+  },
+  {
+    "task": "T04",
+    "commit": "8fe6e30e186e49878acce1ed8b186cda087bd750",
+    "files": [
+      "src/domain/life.mjs",
+      "tests/livelihood.test.mjs"
+    ],
+    "allowed": [
+      "src/domain/life.mjs",
+      "tests/livelihood.test.mjs"
+    ]
+  },
+  {
+    "task": "T05",
+    "commit": "bffb1e62368ce8d0b6a025707eb11bf0dc76ecf4",
+    "files": [
+      "src/domain/life.mjs",
+      "tests/social-invariants.test.mjs"
+    ],
+    "allowed": [
+      "src/domain/life.mjs",
+      "tests/social-invariants.test.mjs"
+    ]
+  },
+  {
+    "task": "T06",
+    "commit": "d3865979689f3024dff058cd46c1be8aefbce5b3",
+    "files": [
+      "src/domain/profile.mjs",
+      "tests/profile-import.test.mjs"
+    ],
+    "allowed": [
+      "src/domain/profile.mjs",
+      "tests/profile-import.test.mjs"
+    ]
+  },
+  {
+    "task": "T07",
+    "commit": "482646850a365c56057e2d6496973fcf9085ab6d",
+    "files": [
+      "src/domain/profile.mjs",
+      "src/ui/profile-view.mjs",
+      "tests/profile-validation.test.mjs"
+    ],
+    "allowed": [
+      "src/domain/profile.mjs",
+      "src/ui/profile-view.mjs",
+      "tests/profile-validation.test.mjs"
+    ]
+  },
+  {
+    "task": "T08",
+    "commit": "68dba2f38547cdd6c4f62b7701d060a0e21a146c",
+    "files": [
+      "src/domain/decision.mjs",
+      "tests/proposal-vote.test.mjs"
+    ],
+    "allowed": [
+      "src/domain/decision.mjs",
+      "tests/proposal-vote.test.mjs"
+    ]
+  },
+  {
+    "task": "T09",
+    "commit": "1be9e32c7831c7b4e50457416002c3927fefc99b",
+    "files": [
+      "src/domain/decision.mjs",
+      "tests/proposal-execution.test.mjs"
+    ],
+    "allowed": [
+      "src/domain/decision.mjs",
+      "tests/proposal-execution.test.mjs"
+    ]
+  },
+  {
+    "task": "T10",
+    "commit": "f29a37a461f25ad27363d8d29d8aeeeb56aa84a9",
+    "files": [
+      "src/evidence/snapshot.mjs",
+      "tests/snapshot-core.test.mjs"
+    ],
+    "allowed": [
+      "src/evidence/",
+      "tests/snapshot-core.test.mjs"
+    ]
+  },
+  {
+    "task": "T11",
+    "commit": "7be6e655a020143825cc5a4b90b0352a491a7ac1",
+    "files": [
+      "src/evidence/validate.mjs",
+      "tests/snapshot-validation.test.mjs"
+    ],
+    "allowed": [
+      "src/evidence/",
+      "tests/snapshot-validation.test.mjs"
+    ]
+  },
+  {
+    "task": "T12",
+    "commit": "33a8dacc36fe8c51a5a95dba30fd5cbf7d872b79",
+    "files": [
+      "docs/test/browser-verification.html",
+      "docs/test/browser-verification.mjs",
+      "docs/test/evidence/browser-performance.json",
+      "docs/test/evidence/day15.json",
+      "docs/test/evidence/day30.json",
+      "docs/test/evidence/desktop.png",
+      "docs/test/evidence/node-demo.json",
+      "docs/test/implementation-results.md",
+      "docs/test/narrow-verification.html",
+      "plans/issues/T12.md",
+      "plans/tasks.json",
+      "src/index.html",
+      "src/ui/main.mjs",
+      "tests/e2e.test.mjs"
+    ],
+    "allowed": [
+      "src/app/",
+      "src/index.html",
+      "tests/e2e.test.mjs",
+      "docs/test/implementation-results.md",
+      "src/ui/",
+      "docs/test/evidence/",
+      "docs/test/browser-verification.html",
+      "docs/test/browser-verification.mjs",
+      "docs/test/narrow-verification.html"
+    ]
+  }
+]

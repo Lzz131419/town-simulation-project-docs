@@ -1,0 +1,3 @@
+usage: verify_sqlite_migration.py [-h] --source SOURCE
+                                  [--output-dir OUTPUT_DIR]
+verify_sqlite_migration.py: error: the following arguments are required: --source

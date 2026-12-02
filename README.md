@@ -1,5 +1,7 @@
 # 雾河镇：江南水乡里的多人数字分身小镇
 
+> **第09–11周作业入口（2026-12-02）**：[全部要求核对与材料目录](docs/coursework/README.md)，含任务/PR记录、真实测试证据、演示脚本、七节验收表与补丁清单。第四组；三组交叉验收排班为拟定方案，实际结论与署名待现场填写。
+
 六名小组成员登录同一座三维水乡，控制自己的居民生产、交易、写信、议事和共同建设；十几位系统居民按各自的性格与作息生活。每个人可以接入自己的大模型，让 AI 帮忙排计划；离线时，分身按你亲手玩出来的习惯和你定下的委托契约继续生活，不再调用模型，回来时给你一封“离开期间”的信，可以批准或撤销它替你做的决定。
 
 当前是 **v3**：Vue 3 + TypeScript + Three.js 三维场景，FastAPI + SQLAlchemy + LangGraph 后端，确定性事件日志内核。v2（二维地图 + 管理后台式界面）保留在 Git 的 `main` 分支历史中；第 06–09 周课程材料与 v1 实现照旧保留在本仓库。
@@ -109,3 +111,12 @@ npm run test:legacy      # v1 规则回归
 ```sh
 npm run eval:economy -- --days 60 --seeds 42,73
 ```
+
+### 保留MVP1课程演示
+
+```sh
+python3 docs/tools/serve_mvp1.py
+npm run test:legacy
+```
+
+打开 `http://127.0.0.1:18011/src/index.html`。当前产品v3仍按上文启动；两套验收语义见[版本边界](docs/coursework/version-baseline.md)。

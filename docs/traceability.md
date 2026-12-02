@@ -1,30 +1,28 @@
 # 需求—架构—任务—验证追踪矩阵
 
-所有引用均指本轮基线v2.0（M4经冷启动补充为v2.1，业务与AC编号不变）；每个AC至少有一个实现任务和明确的测试意图。下列测试是未来实现验收，未执行状态不能写成通过。
+2026-12-02状态复核。这里是保留MVP1的20条AC，全部对应现有测试与真实PR；不再使用过期的“规划，未实现”。自动验证见 [新证据](review/test-evidence-2026-12-02.md)，现场结果见 [验收表](review/mvp1-acceptance.md)。当前v3另见 [其验收契约](v3/acceptance-spec.md)。
 
-| Spec/AC | 架构落点 | 任务 | 测试意图 | 状态 |
+| Spec/AC | 任务/PR | 关键断言 | 当前测试落点 | 状态 |
 | --- | --- | --- | --- | --- |
-| [M1-AC-01](../spec/module-01-world-time.md) | M1应用/展示 | T02 | 正常与配置/阈值校验；具体断言见该AC | 规划，未实现 |
-| [M1-AC-02](../spec/module-01-world-time.md) | M1应用/展示 | T02 | 边界与异常路径；具体断言见该AC | 规划，未实现 |
-| [M1-AC-03](../spec/module-01-world-time.md) | M1应用/展示 | T03 | 约束与副作用；具体断言见该AC | 规划，未实现 |
-| [M1-AC-04](../spec/module-01-world-time.md) | M1应用/展示 | T03 | 确定性/失败完整性；具体断言见该AC | 规划，未实现 |
-| [M2-AC-01](../spec/module-02-resident-life.md) | M2纯规则 | T04 | 正常与配置/阈值校验；具体断言见该AC | 规划，未实现 |
-| [M2-AC-02](../spec/module-02-resident-life.md) | M2纯规则 | T04 | 边界与异常路径；具体断言见该AC | 规划，未实现 |
-| [M2-AC-03](../spec/module-02-resident-life.md) | M2纯规则 | T05 | 约束与副作用；具体断言见该AC | 规划，未实现 |
-| [M2-AC-04](../spec/module-02-resident-life.md) | M2纯规则 | T05 | 确定性/失败完整性；具体断言见该AC | 规划，未实现 |
-| [M3-AC-01](../spec/module-03-digital-resident.md) | M3输入校验 | T06 | 正常与配置/阈值校验；具体断言见该AC | 规划，未实现 |
-| [M3-AC-02](../spec/module-03-digital-resident.md) | M3输入校验 | T07 | 边界与异常路径；具体断言见该AC | 规划，未实现 |
-| [M3-AC-03](../spec/module-03-digital-resident.md) | M3输入校验 | T06 | 约束与副作用；具体断言见该AC | 规划，未实现 |
-| [M3-AC-04](../spec/module-03-digital-resident.md) | M3输入校验 | T07 | 确定性/失败完整性；具体断言见该AC | 规划，未实现 |
-| [M4-AC-01](../spec/module-04-public-decision.md) | M4状态机 | T08 | 正常与配置/阈值校验；具体断言见该AC | 规划，未实现 |
-| [M4-AC-02](../spec/module-04-public-decision.md) | M4状态机 | T08 | 边界与异常路径；具体断言见该AC | 规划，未实现 |
-| [M4-AC-03](../spec/module-04-public-decision.md) | M4状态机 | T09 | 约束与副作用；具体断言见该AC | 规划，未实现 |
-| [M4-AC-04](../spec/module-04-public-decision.md) | M4状态机 | T09 | 确定性/失败完整性；具体断言见该AC | 规划，未实现 |
-| [M5-AC-01](../spec/module-05-audit-snapshot.md) | M5证据存储 | T10 | 正常与配置/阈值校验；具体断言见该AC | 规划，未实现 |
-| [M5-AC-02](../spec/module-05-audit-snapshot.md) | M5证据存储 | T10 | 边界与异常路径；具体断言见该AC | 规划，未实现 |
-| [M5-AC-03](../spec/module-05-audit-snapshot.md) | M5证据存储 | T11 | 约束与副作用；具体断言见该AC | 规划，未实现 |
-| [M5-AC-04](../spec/module-05-audit-snapshot.md) | M5证据存储 | T11 | 确定性/失败完整性；具体断言见该AC | 规划，未实现 |
-| [ADR-001](../adr/ADR-001-runtime-and-state.md)、[ADR-002](../adr/ADR-002-atomicity-and-replay.md) | Shared与事务边界 | T01 | 数据契约/夹具与纯函数依赖；SP-01机制探针 | 见探针实际结果 |
-| [DEMO-01](test/demo-acceptance.md) | 单页全链路 | T12 | 30天、短缺、投票、快照继续运行、UI/性能证据 | 规划，未实现 |
+| [M1-AC-01](../spec/module-01-world-time.md) | T02 / [#30](https://github.com/Lzz131419/town-simulation-project-docs/pull/30) | 初始化day0/30人/暂停；错误配置不覆盖旧世界；重复创建重置 | [world-control.test.mjs](../tests/world-control.test.mjs)、[shared.test.mjs](../tests/shared.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M1-AC-02](../spec/module-01-world-time.md) | T02 / [#30](https://github.com/Lzz131419/town-simulation-project-docs/pull/30) | 暂停单步、1000ms调度、busy/revision/注入异常无副作用 | [world-control.test.mjs](../tests/world-control.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M1-AC-03](../spec/module-01-world-time.md) | T03 / [#31](https://github.com/Lzz131419/town-simulation-project-docs/pull/31) | 总览/详情最近10条、倒序筛选、未知居民、查询副本；页面另核查 | [observer-ui.test.mjs](../tests/observer-ui.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M1-AC-04](../spec/module-01-world-time.md) | T03 / [#31](https://github.com/Lzz131419/town-simulation-project-docs/pull/31) | 库存floor(F×0.8)，F=0/1/181；重复短缺拒绝且世界不变 | [observer-ui.test.mjs](../tests/observer-ui.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M2-AC-01](../spec/module-02-resident-life.md) | T04 / [#22](https://github.com/Lzz131419/town-simulation-project-docs/pull/22) | energy19/20、公库1/2，生产/休息/工资差额 | [livelihood.test.mjs](../tests/livelihood.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M2-AC-02](../spec/module-02-resident-life.md) | T04 / [#22](https://github.com/Lzz131419/town-simulation-project-docs/pull/22) | hunger49/50、粮0/1、cash1/2；waterNeed69/70，库存不足不消费 | [livelihood.test.mjs](../tests/livelihood.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M2-AC-03](../spec/module-02-resident-life.md) | T05 / [#23](https://github.com/Lzz131419/town-simulation-project-docs/pull/23) | 容量10、双向关系上限100、单次配对、关闭/零容量/一人 | [social-invariants.test.mjs](../tests/social-invariants.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M2-AC-04](../spec/module-02-resident-life.md) | T05 / [#23](https://github.com/Lzz131419/town-simulation-project-docs/pull/23) | 固定输入30日逐日等值、资金1600守恒、范围截断、每天行动 | [social-invariants.test.mjs](../tests/social-invariants.test.mjs)、[e2e.test.mjs](../tests/e2e.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M3-AC-01](../spec/module-03-digital-resident.md) | T06 / [#24](https://github.com/Lzz131419/town-simulation-project-docs/pull/24) | 导入digital-001、31人/默认cash0；进入每日生活和表决 | [profile-import.test.mjs](../tests/profile-import.test.mjs)、[e2e.test.mjs](../tests/e2e.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M3-AC-02](../spec/module-03-digital-resident.md) | T07 / [#25](https://github.com/Lzz131419/town-simulation-project-docs/pull/25) | 16KiB边界、UTF8/JSON/白名单/授权布尔/职业与错误顺序 | [profile-validation.test.mjs](../tests/profile-validation.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M3-AC-03](../spec/module-03-digital-resident.md) | T06 / [#24](https://github.com/Lzz131419/town-simulation-project-docs/pull/24) | 同名允许；第二人和投票已关闭拒绝 | [profile-import.test.mjs](../tests/profile-import.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M3-AC-04](../spec/module-03-digital-resident.md) | T07 / [#25](https://github.com/Lzz131419/town-simulation-project-docs/pull/25) | 20/21码点/空白/住宅、HTML按文本呈现、最小化诊断 | [profile-validation.test.mjs](../tests/profile-validation.test.mjs)、[world-control.test.mjs](../tests/world-control.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M4-AC-01](../spec/module-04-public-decision.md) | T08 / [#26](https://github.com/Lzz131419/town-simulation-project-docs/pull/26) | score10为499/500、自己affinity50、唯一计票与多数 | [proposal-vote.test.mjs](../tests/proposal-vote.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M4-AC-02](../spec/module-04-public-decision.md) | T08 / [#26](https://github.com/Lzz131419/town-simulation-project-docs/pull/26) | 15:15平票、无人、重复关闭与无效ID无副作用 | [proposal-vote.test.mjs](../tests/proposal-vote.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M4-AC-03](../spec/module-04-public-decision.md) | T09 / [#27](https://github.com/Lzz131419/town-simulation-project-docs/pull/27) | 资金119拒绝/120成功、缺口message、信任截断、一次事件 | [proposal-execution.test.mjs](../tests/proposal-execution.test.mjs)、[e2e.test.mjs](../tests/e2e.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M4-AC-04](../spec/module-04-public-decision.md) | T09 / [#27](https://github.com/Lzz131419/town-simulation-project-docs/pull/27) | 重复/状态/版本/ID/注入失败、过期revision；完全回滚 | [proposal-execution.test.mjs](../tests/proposal-execution.test.mjs)、[world-control.test.mjs](../tests/world-control.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M5-AC-01](../spec/module-05-audit-snapshot.md) | T10 / [#28](https://github.com/Lzz131419/town-simulation-project-docs/pull/28) | 事件必需字段、连续序号/ID、日内失败事实/拒绝命令不写世界事件 | [snapshot-core.test.mjs](../tests/snapshot-core.test.mjs)、[world-control.test.mjs](../tests/world-control.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M5-AC-02](../spec/module-05-audit-snapshot.md) | T10 / [#28](https://github.com/Lzz131419/town-simulation-project-docs/pull/28) | 第15日导出/恢复保留state/events/RNG，重新导出等值 | [snapshot-core.test.mjs](../tests/snapshot-core.test.mjs)、[e2e.test.mjs](../tests/e2e.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M5-AC-03](../spec/module-05-audit-snapshot.md) | T11 / [#29](https://github.com/Lzz131419/town-simulation-project-docs/pull/29) | 坏JSON、5MiB边界、版本/字段/负数/序号/引用；原世界/revision不变 | [snapshot-validation.test.mjs](../tests/snapshot-validation.test.mjs)、[world-control.test.mjs](../tests/world-control.test.mjs)、[e2e.test.mjs](../tests/e2e.test.mjs) | 自动断言通过；现场/人工待验收 |
+| [M5-AC-04](../spec/module-05-audit-snapshot.md) | T11 / [#29](https://github.com/Lzz131419/town-simulation-project-docs/pull/29) | 连续30日与15+恢复+15逐字段等值 | [snapshot-validation.test.mjs](../tests/snapshot-validation.test.mjs)、[e2e.test.mjs](../tests/e2e.test.mjs) | 自动断言通过；现场/人工待验收 |
 
-功能任务各绑定2条AC，没有用一项“实现整个系统”任务掩盖颗粒度。AC内部的数据驱动边界属于同一操作的测试集合。集成任务不替代这些模块测试。
+T01绑定ADR-001/002，以shared.test.mjs核对契约/夹具；T12绑定DEMO-01，以e2e.test.mjs及浏览器验证页核对全链路。测试函数中的AC标识不是完整语义覆盖率百分比；M1界面、M3真实DOM和非功能指标仍需结合浏览器证据及现场逐条判断。

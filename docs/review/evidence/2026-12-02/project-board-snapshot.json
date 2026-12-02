@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-12-02",
+  "method": "Google Chrome accessibility UI; directly observed after adding Issue52",
+  "url": "https://github.com/users/techcswang-cpu/projects/1/views/1",
+  "title": "雾河镇工程看板 · v3 与课程交付",
+  "columns": {
+    "Backlog": 3,
+    "This Week": 2,
+    "In Progress": 0,
+    "Review": 25,
+    "Done": 0
+  },
+  "addedIssue": 52,
+  "observedColumn": "Review",
+  "humanAcceptance": "pending",
+  "note": "Counts are point-in-time observations; board remains private. No human approval implied."
+}

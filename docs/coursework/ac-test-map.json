@@ -1,0 +1,233 @@
+[
+  {
+    "id": "M1-AC-01",
+    "expected": "初始化day0/30人/暂停；错误配置不覆盖旧世界；重复创建重置",
+    "tests": [
+      "tests/world-control.test.mjs",
+      "tests/shared.test.mjs"
+    ],
+    "task": "T02",
+    "issue": 8,
+    "pr": 30,
+    "manual": "pending"
+  },
+  {
+    "id": "M1-AC-02",
+    "expected": "暂停单步、1000ms调度、busy/revision/注入异常无副作用",
+    "tests": [
+      "tests/world-control.test.mjs"
+    ],
+    "task": "T02",
+    "issue": 8,
+    "pr": 30,
+    "manual": "pending"
+  },
+  {
+    "id": "M1-AC-03",
+    "expected": "总览/详情最近10条、倒序筛选、未知居民、查询副本；页面另核查",
+    "tests": [
+      "tests/observer-ui.test.mjs"
+    ],
+    "task": "T03",
+    "issue": 9,
+    "pr": 31,
+    "manual": "pending"
+  },
+  {
+    "id": "M1-AC-04",
+    "expected": "库存floor(F×0.8)，F=0/1/181；重复短缺拒绝且世界不变",
+    "tests": [
+      "tests/observer-ui.test.mjs"
+    ],
+    "task": "T03",
+    "issue": 9,
+    "pr": 31,
+    "manual": "pending"
+  },
+  {
+    "id": "M2-AC-01",
+    "expected": "energy19/20、公库1/2，生产/休息/工资差额",
+    "tests": [
+      "tests/livelihood.test.mjs"
+    ],
+    "task": "T04",
+    "issue": 10,
+    "pr": 22,
+    "manual": "pending"
+  },
+  {
+    "id": "M2-AC-02",
+    "expected": "hunger49/50、粮0/1、cash1/2；waterNeed69/70，库存不足不消费",
+    "tests": [
+      "tests/livelihood.test.mjs"
+    ],
+    "task": "T04",
+    "issue": 10,
+    "pr": 22,
+    "manual": "pending"
+  },
+  {
+    "id": "M2-AC-03",
+    "expected": "容量10、双向关系上限100、单次配对、关闭/零容量/一人",
+    "tests": [
+      "tests/social-invariants.test.mjs"
+    ],
+    "task": "T05",
+    "issue": 11,
+    "pr": 23,
+    "manual": "pending"
+  },
+  {
+    "id": "M2-AC-04",
+    "expected": "固定输入30日逐日等值、资金1600守恒、范围截断、每天行动",
+    "tests": [
+      "tests/social-invariants.test.mjs",
+      "tests/e2e.test.mjs"
+    ],
+    "task": "T05",
+    "issue": 11,
+    "pr": 23,
+    "manual": "pending"
+  },
+  {
+    "id": "M3-AC-01",
+    "expected": "导入digital-001、31人/默认cash0；进入每日生活和表决",
+    "tests": [
+      "tests/profile-import.test.mjs",
+      "tests/e2e.test.mjs"
+    ],
+    "task": "T06",
+    "issue": 12,
+    "pr": 24,
+    "manual": "pending"
+  },
+  {
+    "id": "M3-AC-02",
+    "expected": "16KiB边界、UTF8/JSON/白名单/授权布尔/职业与错误顺序",
+    "tests": [
+      "tests/profile-validation.test.mjs"
+    ],
+    "task": "T07",
+    "issue": 13,
+    "pr": 25,
+    "manual": "pending"
+  },
+  {
+    "id": "M3-AC-03",
+    "expected": "同名允许；第二人和投票已关闭拒绝",
+    "tests": [
+      "tests/profile-import.test.mjs"
+    ],
+    "task": "T06",
+    "issue": 12,
+    "pr": 24,
+    "manual": "pending"
+  },
+  {
+    "id": "M3-AC-04",
+    "expected": "20/21码点/空白/住宅、HTML按文本呈现、最小化诊断",
+    "tests": [
+      "tests/profile-validation.test.mjs",
+      "tests/world-control.test.mjs"
+    ],
+    "task": "T07",
+    "issue": 13,
+    "pr": 25,
+    "manual": "pending"
+  },
+  {
+    "id": "M4-AC-01",
+    "expected": "score10为499/500、自己affinity50、唯一计票与多数",
+    "tests": [
+      "tests/proposal-vote.test.mjs"
+    ],
+    "task": "T08",
+    "issue": 14,
+    "pr": 26,
+    "manual": "pending"
+  },
+  {
+    "id": "M4-AC-02",
+    "expected": "15:15平票、无人、重复关闭与无效ID无副作用",
+    "tests": [
+      "tests/proposal-vote.test.mjs"
+    ],
+    "task": "T08",
+    "issue": 14,
+    "pr": 26,
+    "manual": "pending"
+  },
+  {
+    "id": "M4-AC-03",
+    "expected": "资金119拒绝/120成功、缺口message、信任截断、一次事件",
+    "tests": [
+      "tests/proposal-execution.test.mjs",
+      "tests/e2e.test.mjs"
+    ],
+    "task": "T09",
+    "issue": 15,
+    "pr": 27,
+    "manual": "pending"
+  },
+  {
+    "id": "M4-AC-04",
+    "expected": "重复/状态/版本/ID/注入失败、过期revision；完全回滚",
+    "tests": [
+      "tests/proposal-execution.test.mjs",
+      "tests/world-control.test.mjs"
+    ],
+    "task": "T09",
+    "issue": 15,
+    "pr": 27,
+    "manual": "pending"
+  },
+  {
+    "id": "M5-AC-01",
+    "expected": "事件必需字段、连续序号/ID、日内失败事实/拒绝命令不写世界事件",
+    "tests": [
+      "tests/snapshot-core.test.mjs",
+      "tests/world-control.test.mjs"
+    ],
+    "task": "T10",
+    "issue": 16,
+    "pr": 28,
+    "manual": "pending"
+  },
+  {
+    "id": "M5-AC-02",
+    "expected": "第15日导出/恢复保留state/events/RNG，重新导出等值",
+    "tests": [
+      "tests/snapshot-core.test.mjs",
+      "tests/e2e.test.mjs"
+    ],
+    "task": "T10",
+    "issue": 16,
+    "pr": 28,
+    "manual": "pending"
+  },
+  {
+    "id": "M5-AC-03",
+    "expected": "坏JSON、5MiB边界、版本/字段/负数/序号/引用；原世界/revision不变",
+    "tests": [
+      "tests/snapshot-validation.test.mjs",
+      "tests/world-control.test.mjs",
+      "tests/e2e.test.mjs"
+    ],
+    "task": "T11",
+    "issue": 17,
+    "pr": 29,
+    "manual": "pending"
+  },
+  {
+    "id": "M5-AC-04",
+    "expected": "连续30日与15+恢复+15逐字段等值",
+    "tests": [
+      "tests/snapshot-validation.test.mjs",
+      "tests/e2e.test.mjs"
+    ],
+    "task": "T11",
+    "issue": 17,
+    "pr": 29,
+    "manual": "pending"
+  }
+]

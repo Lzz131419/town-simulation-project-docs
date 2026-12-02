@@ -1,0 +1,110 @@
+INFO:     Started server process [86432]
+INFO:     Waiting for application startup.
+2026-12-02 19:17:36,789 INFO alembic.runtime.migration Context impl SQLiteImpl.
+2026-12-02 19:17:36,789 INFO alembic.runtime.migration Will assume non-transactional DDL.
+2026-12-02 19:17:36,789 INFO alembic.runtime.migration Running upgrade  -> 0001, v3 event log schema
+2026-12-02 19:17:36,943 INFO town.boot database ready
+2026-12-02 19:17:36,946 INFO town.sim simulation ready at tick 0 (seq 0)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18111 (Press CTRL+C to quit)
+INFO:     127.0.0.1:50561 - "GET /api/health/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50572 - "GET /api/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50573 - "GET /api/map HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50599 - "POST /api/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50614 - "GET /api/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50615 - "GET /api/map HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50620 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50621 - "GET /api/catalog HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50622 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50623 - "GET /api/events?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50631 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:50629 - "GET /api/newspapers/0 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50630 - "GET /api/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50633 - "GET /api/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50635 - "GET /api/model HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50638 - "GET /api/report HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50640 - "GET /api/archives HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50648 - "GET /api/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50649 - "GET /api/map HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50653 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50654 - "GET /api/catalog HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50655 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50656 - "GET /api/events?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50663 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:50661 - "GET /api/newspapers/0 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50662 - "GET /api/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50666 - "POST /api/command HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50668 - "POST /api/command HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50676 - "GET /api/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50677 - "GET /api/map HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50681 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50683 - "GET /api/catalog HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50685 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50687 - "GET /api/events?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50695 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:50692 - "GET /api/newspapers/0 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50693 - "GET /api/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50697 - "GET /api/model HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50699 - "POST /api/command HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50701 - "POST /api/command HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50709 - "GET /api/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50710 - "GET /api/map HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50717 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50718 - "GET /api/catalog HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50719 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50720 - "GET /api/events?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50736 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:50733 - "GET /api/newspapers/0 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50734 - "GET /api/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50738 - "GET /api/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50740 - "POST /api/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50749 - "GET /api/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50750 - "GET /api/map HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50758 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50759 - "GET /api/catalog HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50760 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50761 - "GET /api/events?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50772 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:50770 - "GET /api/newspapers/0 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50771 - "GET /api/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50775 - "POST /api/me/password HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50784 - "GET /api/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50785 - "GET /api/map HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50792 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50793 - "GET /api/catalog HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50794 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50795 - "GET /api/events?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50797 - "GET /api/model HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50803 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:50801 - "GET /api/newspapers/0 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50802 - "GET /api/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50835 - "GET /api/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50836 - "GET /api/map HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50843 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50844 - "GET /api/catalog HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50845 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50846 - "GET /api/events?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50853 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:50850 - "GET /api/newspapers/0 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50852 - "GET /api/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50855 - "GET /api/catalog HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50859 - "POST /api/command HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50861 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50863 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50867 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50869 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50871 - "POST /api/command HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50873 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50877 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [86432]
