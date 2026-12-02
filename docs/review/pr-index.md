@@ -26,3 +26,7 @@
 5. 整改复查：本轮文档/工具纠正已有证据，原PR人工整改/复查仍缺。
 
 历史缺口不靠删PR/重写历史掩盖。[PR #35](https://github.com/Lzz131419/town-simulation-project-docs/pull/35) 是README-only演练，已合并但没有人工Review；不是本次业务PR替代品。v3的十项追溯工单没有独立PR，集中提交ffd3d65不伪造十次双层评审。
+
+## 本轮材料补齐PR
+
+[PR #53](https://github.com/Lzz131419/town-simulation-project-docs/pull/53) / Issue #52：补课程文档与验证辅助工具，记录见[pr-53](pr-53.md)。这是治理交付，不冒充新的业务开发闭环。
