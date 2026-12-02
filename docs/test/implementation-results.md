@@ -1,5 +1,7 @@
 # MVP1 实现验收记录
 
+> 2026-12-02执行入口修正：本页是v1历史记录。当前v1用`npm run test:legacy`和`python3 docs/tools/serve_mvp1.py`，不再用根目录npm test/npm start（已指向v3）。最新复测见[课程测试证据](../review/test-evidence-2026-12-02.md)。
+
 2026-11-18，按用户授权进入工程实现。所有数据使用虚构人物；人工Reviewer尚未签字，任务不能因此标记Done。
 
 ## 本次结果（性能样本更新至2026-11-19）
@@ -15,10 +17,10 @@
 
 ## 可复跑命令
 ```sh
-npm test
+npm run test:legacy
 python3 docs/tools/validate_docs.py
 TOWN_SAVE_EVIDENCE=1 node --test tests/e2e.test.mjs
-npm start
+python3 docs/tools/serve_mvp1.py
 ```
 产品入口为本地服务的`/src/index.html`；浏览器性能与DOM验证入口为`/docs/test/browser-verification.html`。点击“运行验证”；此测试页与产品界面分开。
 

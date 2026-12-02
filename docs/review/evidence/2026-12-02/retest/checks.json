@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-02T11:20:31.551571+00:00",
+  "baseCommit": "a9c2d3833cf2812da166f6736098169c57bc56af",
+  "branch": "docs/issue-52-course-09-11-evidence",
+  "workingTreeChanges": [
+    "?? docs/review/evidence/",
+    "?? docs/tools/collect_course_evidence.py",
+    "?? docs/tools/run_course_browser.py",
+    "?? docs/tools/serve_mvp1.py",
+    "?? docs/tools/verify_course_migration.py",
+    "?? docs/tools/verify_mvp1_browser.mjs"
+  ],
+  "executor": "Codex automated local execution; not human sign-off",
+  "environment": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "node": "v22.23.3",
+    "python": "Python 3.12.10"
+  },
+  "checks": [
+    {
+      "name": "backend",
+      "command": [
+        "npm",
+        "run",
+        "test:coverage"
+      ],
+      "exitCode": 0,
+      "seconds": 66.74,
+      "log": "backend.txt",
+      "sha256": "9f3921dfa561c9231213e0e176b8199f374d5522d27a3d2249d0f6ad11dbfaa9"
+    },
+    {
+      "name": "migration",
+      "command": [
+        ".venv/bin/python",
+        "docs/tools/verify_course_migration.py"
+      ],
+      "exitCode": 0,
+      "seconds": 0.91,
+      "log": "migration.txt",
+      "sha256": "f6d2fc87a50a46427c268ec33c7bc4f8e9f6ba347f25cb587976e7a0310c8c20"
+    }
+  ],
+  "humanReview": "pending",
+  "crossAcceptance": "pending"
+}

@@ -1,0 +1,10 @@
+
+> mist-river-town@3.0.0 eval:planner
+> cd backend && ../.venv/bin/python -m evals.planner_eval
+
+{"scenario": "starving", "title": "又饿又累，背包里只有谷物", "steps": 4, "valid": 4, "validity": 1.0, "feasibility": 1.0, "sense": true, "tokens": 0, "score": 1.0, "summary": "先烤面包再吃，之后钓鱼卖钱"}
+{"scenario": "full_bag", "title": "背包快满了", "steps": 3, "valid": 3, "validity": 1.0, "feasibility": 1.0, "sense": true, "tokens": 0, "score": 1.0, "summary": "卖掉多余谷物，再去做木工"}
+{"scenario": "winter", "title": "冬季休耕", "steps": 3, "valid": 3, "validity": 1.0, "feasibility": 1.0, "sense": true, "tokens": 0, "score": 1.0, "summary": "冬天田里休耕，去砍柴和钓鱼"}
+{"scenario": "project", "title": "手里有木材和余钱", "steps": 2, "valid": 2, "validity": 1.0, "feasibility": 1.0, "sense": true, "tokens": 0, "score": 1.0, "summary": "把木材捐给共享仓库"}
+{"scenario": "nonsense", "title": "模型胡乱输出时的反面样例", "steps": 2, "valid": 0, "validity": 0.0, "feasibility": 0.0, "sense": false, "tokens": 0, "score": 0.0, "summary": "乱写"}
+mean score (excluding the negative example): 1.00

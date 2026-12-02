@@ -1,0 +1,58 @@
+{
+  "source": "/private<temporary-course-migration>/seeded.db",
+  "backup": "/private<temporary-course-migration>/schema-rehearsal-3uwgn2t9/backup.db",
+  "migrated_copy": "/private<temporary-course-migration>/schema-rehearsal-3uwgn2t9/migrated.db",
+  "revision": "0001",
+  "original_rows_unchanged": true,
+  "repeat_upgrade_unchanged": true,
+  "schema_matches_models": true,
+  "integrity_check": "ok",
+  "foreign_key_check": "ok",
+  "tables": {
+    "archives": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command_inbox": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "events": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "messages": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "model_calls": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "model_configs": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "newspapers": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sessions": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sim_lease": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "snapshots": {
+      "rows": 1,
+      "sha256": "af0c2d93acb7c55f2f3fdb1a600b3e14f37428b9fc21753b8bb950c9221908df"
+    },
+    "users": {
+      "rows": 6,
+      "sha256": "f6fe6d08828f139ff24ef78b38e01818e1cd089797868c359726d45b926f9e1c"
+    }
+  }
+}
+

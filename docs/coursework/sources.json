@@ -1,0 +1,39 @@
+{
+  "checkedAt": "2026-12-02",
+  "pdfs": [
+    {
+      "name": "09 把架构拆成可评审的任务.pdf",
+      "physicalPages": 24,
+      "sha256": "88f5d6c1dbfa9430faec08d949773db70ceb7a157b82fa3f10e31b029149d546"
+    },
+    {
+      "name": "10 第一轮开发冲刺与PR双层评审.pdf",
+      "physicalPages": 28,
+      "sha256": "dbcd33f57c33e6f5a380a7bfbb8da11aecbbe3d96fb76e3f002f5c4ecb1b6c03"
+    },
+    {
+      "name": "11 MVP1强评审.pdf",
+      "physicalPages": 25,
+      "sha256": "17206097ec5306dcb664573e1a2d02007d169f40f6c609fc65b337a15b2b3cdb"
+    }
+  ],
+  "templates": [
+    {
+      "name": "09.1 mvp1-plan.md",
+      "sha256": "9ebc5531c8d7813790fff8cd727de701df88c05dfa9a77fead7333779ed6bb2b"
+    },
+    {
+      "name": "09.2 分支规划表.md",
+      "sha256": "df405eaabc6a6881e08aea5b232ecdbf29fb543bf730963e25e9219dc2c32064"
+    },
+    {
+      "name": "09.3. 分支规划表.md",
+      "sha256": "0439860982aea9cf932a89b6c0575869e444930969697b21e49bc19535e8803b"
+    },
+    {
+      "name": "09.4. Issue.md",
+      "sha256": "9b2ce62d9b95d7ea6964c3b54e3937da60ffd9154a24e53bd1bdbad9dbaa79cc"
+    }
+  ],
+  "note": "Local source documents read only, not redistributed. PDF10 has 28 physical pages, final printed footer P29."
+}

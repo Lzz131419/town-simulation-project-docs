@@ -1,0 +1,23 @@
+{
+  "commit": "2cce2891d04ed63c2cde0c9d4a05ff108c6adeff",
+  "method": "git archive HEAD extracted to a fresh temporary directory without ignored files or .git",
+  "results": [
+    {
+      "command": [
+        "python3",
+        "docs/tools/validate_docs.py"
+      ],
+      "exitCode": 0,
+      "output": "PASS: 125 Markdown files; 701 local links resolve\nPASS: v2 24 GWT criteria with verification mappings; current architecture and ADR present\nPASS: v1 5 modules; 20 unique GWT ACs; every story and boundary linked\nPASS: 12 tasks; all ACs covered; owners/reviewers/Issue bodies/branch templates valid\nPASS: DAG acyclic; T01 -> T04 -> T05 -> T02 -> T03 -> T12 = 15 working days; 27 person-days\nPASS: fixtures match population and money; published task numbers and resolved branches consistent\nLIMIT: checks structure and references only, not semantic correctness, implementation, human review or GitHub status\n"
+    },
+    {
+      "command": [
+        "python3",
+        "docs/tools/validate_coursework.py"
+      ],
+      "exitCode": 0,
+      "output": "PASS: course 09-11 required deliverables; seven-section acceptance; 20 original + 10 v3 AC mappings; 12 PR records\nPASS: source references, raw log digests and audited business source hashes match\nLIMIT: no verification of human decisions, signatures, classroom execution or current GitHub board state\n"
+    }
+  ],
+  "whitespace": "Authored files pass git diff --check. Raw test logs retain original pytest indentation/trailing newline; log hashes unchanged."
+}

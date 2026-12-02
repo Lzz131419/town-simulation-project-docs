@@ -1,0 +1,11 @@
+
+> mist-river-town-client@3.0.0 dev
+> vite --host 127.0.0.1 --port 5173 --port 15173
+
+
+  VITE v6.4.6  ready in 132 ms
+
+  ➜  Local:   http://127.0.0.1:15173/
+7:18:01 PM [vite] ws proxy socket error:
+Error: read ECONNRESET
+    at TCP.onStreamRead (node:internal/stream_base_commons:216:20)

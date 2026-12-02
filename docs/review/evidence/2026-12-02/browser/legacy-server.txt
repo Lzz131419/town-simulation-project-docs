@@ -1,0 +1,20 @@
+MVP1: http://127.0.0.1:18011/src/index.html
+Refresh the page to reset in-memory demo data. Ctrl+C stops this server.
+127.0.0.1 - - [02/Dec/2026 19:17:22] "GET /src/index.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 19:17:23] "GET /docs/test/browser-verification.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 19:17:23] "GET /docs/test/browser-verification.mjs HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 19:17:23] "GET /src/app/simulation.mjs HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 19:17:23] "GET /src/index.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 19:17:23] "GET /src/shared/core.mjs HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 19:17:23] "GET /src/domain/life.mjs HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 19:17:23] "GET /src/domain/profile.mjs HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 19:17:23] "GET /src/domain/decision.mjs HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 19:17:23] "GET /src/evidence/snapshot.mjs HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 19:17:23] "GET /src/evidence/validate.mjs HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 19:17:23] "GET /src/ui/main.mjs HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 19:17:23] "GET /src/ui/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 19:17:24] "GET /src/shared/scenario.mjs HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 19:17:24] "GET /src/ui/town-map.mjs HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 19:17:24] "GET /src/ui/profile-view.mjs HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 19:17:24] code 404, message File not found
+127.0.0.1 - - [02/Dec/2026 19:17:24] "GET /favicon.ico HTTP/1.1" 404 -

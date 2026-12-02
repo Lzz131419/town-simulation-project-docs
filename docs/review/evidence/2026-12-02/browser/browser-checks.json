@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "name": "mvp1-browser",
+      "command": [
+        "node",
+        "docs/tools/verify_mvp1_browser.mjs",
+        "<repo>/docs/review/evidence/2026-12-02/browser"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "v3-browser",
+      "command": [
+        "npm",
+        "run",
+        "test:browser",
+        "--",
+        "--reporter=line"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "channel": "chrome",
+  "database": "fresh temporary SQLite; removed after server shutdown",
+  "normalSaveTouched": false,
+  "externalModelsEnabled": false,
+  "humanAcceptance": "pending"
+}
