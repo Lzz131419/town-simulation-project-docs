@@ -115,8 +115,9 @@ class Season(_M):
 class Director(_M):
     weights: dict[str, int] = Field(default_factory=lambda: {
         "peaceful": 20, "caravan": 18, "bees": 14, "flood": 10, "dispute": 12,
-        "festival": 8, "newcomer": 6, "fog": 10, "fire": 5, "drought": 6,
+        "festival": 8, "newcomer": 6, "fog": 3, "fire": 5, "drought": 6,
     })
+    fog_end_hour: int = Field(3, ge=1, le=6)
     caravan_items: tuple[str, ...] = ("tool", "cloth")
     caravan_factor: float = Field(0.8, gt=0, le=1)
     honey_factor: float = Field(3, ge=1)

@@ -142,7 +142,7 @@
       "dispute": 12,
       "festival": 8,
       "newcomer": 6,
-      "fog": 10,
+      "fog": 3,
       "fire": 5,
       "drought": 6
     },
@@ -157,7 +157,8 @@
     "drought_multiplier": 0.5,
     "max_newcomers": 3,
     "tension_decay": 8,
-    "boredom_gain": 10
+    "boredom_gain": 10,
+    "fog_end_hour": 3
   },
   "flood": {
     "goal": 30,

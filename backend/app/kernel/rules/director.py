@@ -23,9 +23,11 @@ def weights(w: dict) -> dict[str, float]:
         for k, f in (("peaceful", 2), ("festival", 2), ("dispute", 0.3), ("fire", 0.3), ("flood", 0.5)):
             out[k] *= f
     if d["boredom"] > 60:
-        for k in ("caravan", "newcomer", "fog", "fire", "drought"):
+        for k in ("caravan", "newcomer", "fire", "drought"):
             out[k] *= 1.6
         out["peaceful"] *= 0.4
+    if d["card"] == "fog":
+        out["fog"] = 0
     if not project_done(w, "lantern_street"):
         out["festival"] = 0
     if d["newcomers"] >= min(D.max_newcomers, len(NEWCOMERS)):
@@ -94,7 +96,7 @@ def _play(tx: Tx, rand: Rand, card: str, expires: int) -> tuple[str, dict]:
     if card == "fog":
         tx.set(["director", "fog"], True)
         tx.set(["weather"], "fog")
-        return "大雾锁河，对岸只见人影；据说雾里鱼儿最好钓", {}
+        return f"河上短时起雾，凌晨{D.fog_end_hour}点散去；雾里鱼儿更好钓", {}
     if card == "fire":
         open_places = [p for p in FIRE_PLACES if not (w["director"]["fire"] and w["director"]["fire"]["place"] == p)]
         place = rand.choice("fire", open_places)
