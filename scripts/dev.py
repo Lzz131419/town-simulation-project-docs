@@ -19,7 +19,7 @@ for port in (8000, 5173):
     with socket.socket() as s:
         if s.connect_ex(("127.0.0.1", port)) == 0:
             sys.exit(f"端口 {port} 已被占用。请先关闭本项目的旧进程，或直接使用已经在运行的页面。")
-python = ROOT / ".venv" / ("Scripts" if os.name == "nt" else "bin") / "python"
+python = ROOT / ".venv" / ("Scripts" if os.name == "nt" else "bin") / ("python.exe" if os.name == "nt" else "python")
 if not python.exists() or not (ROOT / "frontend" / "node_modules").exists():
     sys.exit("请先运行 npm run setup")
 children: list[subprocess.Popen] = []
