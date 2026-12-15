@@ -25,7 +25,7 @@ if not python.exists() or not (ROOT / "frontend" / "node_modules").exists():
 children: list[subprocess.Popen] = []
 
 
-def stop(*_):
+def reap() -> None:
     for p in children:
         if p.poll() is None:
             p.terminate()
@@ -34,6 +34,10 @@ def stop(*_):
             p.wait(timeout=8)
         except subprocess.TimeoutExpired:
             p.kill()
+
+
+def stop(*_):
+    reap()
     raise SystemExit(0)
 
 
@@ -48,9 +52,12 @@ try:
             cwd=ROOT / "backend", env=env))
     else:
         children.append(subprocess.Popen([str(python), "run.py"], cwd=ROOT / "backend"))
-    children.append(subprocess.Popen(["npm", "run", "dev"], cwd=ROOT / "frontend"))
+    npm = "npm.cmd" if os.name == "nt" else "npm"
+    children.append(subprocess.Popen([npm, "run", "dev"], cwd=ROOT / "frontend"))
     print("\n雾河镇：http://127.0.0.1:5173\n接口文档：http://127.0.0.1:8000/docs\n按 Ctrl+C 关闭。", flush=True)
     while all(p.poll() is None for p in children):
         time.sleep(0.5)
+except SystemExit:
+    raise
 finally:
-    stop()
+    reap()
