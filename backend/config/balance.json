@@ -169,6 +169,7 @@
     "crisis_stock": 4,
     "recover_stock": 12,
     "recovery_days": 2,
+    "restart_cooldown_days": 2,
     "hunger_extra": 1,
     "food_pressure_items": [
       "grain",
@@ -187,6 +188,7 @@
     "plague_threshold": 60,
     "relief_grain_per_person": 4,
     "relief_hunger_relief": 10,
+    "relief_stock_cost": 40,
     "severity_levels": {
       "1": {},
       "2": {

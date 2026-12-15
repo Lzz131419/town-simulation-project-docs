@@ -145,6 +145,7 @@ class Famine(_M):
     crisis_stock: int = Field(4, ge=0)           # stock that marks the crisis
     recover_stock: int = Field(12, ge=1)         # restocked markets end recovery early
     recovery_days: int = Field(2, ge=1)          # calm days needed to end recovery
+    restart_cooldown_days: int = Field(2, ge=1)  # drought pause before the next famine
     hunger_extra: int = Field(1, ge=0)           # extra hunger per interval while starving
     food_pressure_items: tuple[str, ...] = ("grain", "bread")
     food_buy_multiplier: float = Field(1.5, gt=1, le=3)   # residents pay more for staples
@@ -156,6 +157,7 @@ class Famine(_M):
     plague_threshold: int = Field(60, ge=1, le=100)
     relief_grain_per_person: int = Field(4, ge=1)
     relief_hunger_relief: int = Field(10, ge=0)
+    relief_stock_cost: int = Field(40, ge=1)      # max grain drawn from merchant stock
     severity_levels: dict[int, dict] = Field(default_factory=lambda: {
         1: {},
         2: {"shortage_days": 2, "crisis_days": 4, "hunger_extra": 2, "tension_per_day": 9,

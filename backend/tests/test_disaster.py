@@ -70,20 +70,33 @@ def _advance_days(sim: Sim, n: int) -> None:
             seen += 1
 
 
-def test_flood_chain_damages_stock_then_recovers(calm_climate, calm_cards):
+def test_flood_chain_runs_its_course(calm_climate, calm_cards):
     sim = Sim(seed=21)
     _start(sim, "flood_chain")
-    control = Sim(seed=21)
     _advance_days(sim, 12)
-    _advance_days(control, 12)
     d = sim.world["director"].get("disaster")
     assert d is None, "chain should end within 12 days"
-    # The flood soaks stock away each day; the no-flood control keeps more.
-    assert sim.world["market"]["stock"]["grain"] < control.world["market"]["stock"]["grain"]
     kinds = {e["type"] for e in sim.events}
     assert {"disaster.start", "disaster.peak", "disaster.recovery", "disaster.end"} <= kinds
     assert "disaster.flood.loss" in kinds
     assert money(sim.world) == money(copy_world(sim.start))
+
+
+def test_flood_daily_loss_rate_is_exact(calm_climate, calm_cards):
+    """The flood soaks exactly market_loss_rate of each stocked item per day."""
+    from app.kernel.rand import Rand
+    from app.kernel.tx import Tx
+
+    sim = Sim(seed=21)
+    _start(sim, "flood_chain")
+    sim.world["director"]["disaster"]["phase"] = "peak"
+    sim.world["market"]["stock"]["grain"] = 100
+    sim.world["market"]["stock"]["wood"] = 50
+    tx = Tx(sim.world)
+    disaster_mod._effects(tx, Rand(1, 1), disaster_mod.template(sim.world, "flood_chain"))
+    tx.flush()
+    assert sim.world["market"]["stock"]["grain"] == 80  # 100 - 20%
+    assert sim.world["market"]["stock"]["wood"] == 40  # 50 - 20%
 
 
 def test_plague_chain_drains_sick_residents_and_rises_risk(calm_climate, calm_cards):
@@ -181,3 +194,53 @@ def test_disabled_disaster_keeps_cards_inert(calm_climate, disaster_cfg):
 def test_new_world_starts_without_disaster():
     w = new_world(1)
     assert w["director"].get("disaster") is None
+
+
+# --- review fixes (2026-12-15 adversarial review) ------------------------------
+
+def test_disabled_plus_bad_year_keeps_cards_zero(calm_climate, disaster_cfg):
+    """B2a: with the system disabled, no climate shift may revive the cards."""
+    from app.kernel.balance import balance as balance_mod
+    from app.kernel.rules.director import weights
+
+    original = balance_mod.climate
+    try:
+        object.__setattr__(balance_mod, "climate",
+                           balance_mod.climate.model_copy(update={"year": "bad"}))
+        disaster_cfg(enabled=False)
+        w = new_world(7)
+        for kind in disaster_mod.TEMPLATES:
+            assert weights(w)[kind] == 0
+    finally:
+        object.__setattr__(balance_mod, "climate", original)
+
+
+def test_disabled_mid_chain_ends_cleanly(calm_climate, calm_cards, disaster_cfg):
+    """B2b: disabling the system mid-run ends the chain instead of freezing."""
+    sim = Sim(seed=31)
+    _start(sim, "flood_chain")
+    disaster_cfg(enabled=False)
+    assert disaster_mod.yield_multiplier(sim.world, "farm") is None  # gated immediately
+    _advance_days(sim, 1)
+    assert sim.world["director"].get("disaster") is None
+    assert any(e["type"] == "disaster.end" and "停用" in e["text"] for e in sim.events)
+
+
+def test_plague_risk_announces_only_on_crossing(calm_climate, calm_cards):
+    """H2: the plague warning fires once, not every midnight past the threshold."""
+    sim = Sim(seed=32)
+    _start(sim, "plague")
+    _advance_days(sim, 10)
+    assert sum(1 for e in sim.events if e["type"] == "disaster.plague.risk") == 1
+
+
+def test_second_disaster_card_waits_for_the_first(calm_climate, disaster_cfg):
+    """While a chain is active all disaster cards are silenced."""
+    from app.kernel.rules.director import weights
+
+    disaster_cfg(weights={"flood_chain": 5, "plague": 5, "snow": 5, "locust": 5})
+    sim = Sim(seed=33)
+    _start(sim, "flood_chain")
+    w = sim.world
+    for kind in disaster_mod.TEMPLATES:
+        assert weights(w)[kind] == 0

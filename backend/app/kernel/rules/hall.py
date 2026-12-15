@@ -74,6 +74,9 @@ def propose(tx: Tx, aid: str, spec: dict) -> dict:
         p.update(project=project, amount=amount)
     elif kind == "relief":
         need(famine.active(w), "眼下没有饥荒，不必开仓赈济")
+        f = famine.famine(w)
+        need(f["relief_day"] is None, "本场饥荒已经赈过一次了")
+        need(not any(q["kind"] == "relief" for q in open_proposals(w)), "已经有赈灾议案在表决中")
         need(w["market"]["stock"].get("grain", 0) >= 2, "商行存粮不足，无法开仓")
     else:
         need(project_done(w, "lantern_street"), "要先建成灯笼街才能办灯会")
@@ -207,7 +210,11 @@ def _execute(tx: Tx, p: dict) -> str:
         granted = civic.fund_project(tx, p["project"], amount)
         return f"拨款{granted}镇币已到位"
     if p["kind"] == "relief":
+        # Never raises: the vote window is a whole day, so conditions may have
+        # changed since the proposal; a raise here would stall the hall hook.
         result = famine.relief(tx, p["by"])
+        if result.get("note"):
+            return result["note"]
         return f"开仓放粮{result['given']}份，居民分得粮食，饥饿稍解"
     from . import society
     return society.schedule_festival(tx)

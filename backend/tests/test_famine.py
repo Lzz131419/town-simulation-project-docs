@@ -244,3 +244,108 @@ def test_money_conserved_through_crisis(calm_climate):
 def test_new_world_starts_without_famine():
     w = new_world(1)
     assert w["director"].get("famine") is None
+
+
+# --- review fixes (2026-12-15 adversarial review) -------------------------------
+
+def _crisis_world(calm_climate, calm_cards, monkeypatch, seed=30):
+    """A world already in famine crisis, with npc self-rescue stubbed out."""
+    from app.minds import deliberation as deliberation_mod
+
+    monkeypatch.setattr(deliberation_mod, "npc_proposals", lambda tx, rand: None)
+    sim = Sim(seed=seed)
+    _force_drought(sim)
+    _midnights(sim, 6)  # crisis
+    assert sim.world["director"]["famine"]["phase"] == "crisis"
+    return sim
+
+
+def test_relief_closing_after_famine_ends_does_not_stall(calm_climate, calm_cards, monkeypatch):
+    """B1a: the famine can end during the vote window; closing must not raise
+    and must not wedge the after-tick hook (further proposals keep working)."""
+    from app.minds import deliberation as deliberation_mod
+
+    monkeypatch.setattr(deliberation_mod, "npc_proposals", lambda tx, rand: None)
+    sim = Sim(seed=30)
+    _force_drought(sim)
+    _midnights(sim, 1)  # chain in the "dry" phase
+    assert sim.world["director"]["famine"]["phase"] == "dry"
+    sim.world["market"]["stock"]["grain"] = 30
+    sim.run({"type": "propose", "agent": NPC,
+             "proposal": {"kind": "relief", "reason": "粮价飞涨，请公库开仓赈济"}})
+    calm_climate["weather"] = "rain"  # dry-phase rain ends the chain outright
+    sim.until(lambda w: all(p["status"] != "open" for p in w["proposals"]["items"]), limit=400)
+    closed = [p for p in sim.world["proposals"]["items"] if p["kind"] == "relief"]
+    assert closed and "饥荒已经结束" in closed[0]["result"]
+    assert not any(e["type"] == "sys.error" for e in sim.events)
+    # The hall keeps working: a follow-up proposal opens and closes normally.
+    sim.run({"type": "propose", "agent": NPC,
+             "proposal": {"kind": "param", "param": "market_tax_pct", "value": 1, "reason": "试一下"}})
+    sim.until(lambda w: all(p["status"] != "open" for p in w["proposals"]["items"]), limit=400)
+    assert all(p["status"] in ("passed", "rejected") for p in sim.world["proposals"]["items"])
+
+
+def test_relief_without_grain_returns_note_instead_of_raising(calm_climate, calm_cards, monkeypatch):
+    """B1b: with an empty granary, relief must note the fact, never raise
+    (residents restock the market on their own, so this is unit-tested)."""
+    from app.kernel.tx import Tx
+
+    sim = _crisis_world(calm_climate, calm_cards, monkeypatch)
+    sim.world["market"]["stock"]["grain"] = 0
+    tx = Tx(sim.world)
+    result = famine_mod.relief(tx, NPC)
+    assert result == {"given": 0, "note": "商行存粮不足，开仓无粮可分"}
+    # And with no famine at all:
+    sim.world["director"]["famine"] = None
+    tx2 = Tx(sim.world)
+    assert famine_mod.relief(tx2, NPC)["note"] == "饥荒已经结束，无需再开仓"
+
+
+def test_duplicate_relief_is_rejected(calm_climate, calm_cards, monkeypatch):
+    """H1: one relief per famine, and only one open relief proposal at a time."""
+    sim = _crisis_world(calm_climate, calm_cards, monkeypatch)
+    sim.world["market"]["stock"]["grain"] = 60
+    for a in sim.world["agents"].values():
+        a["hunger"] = 80
+    sim.run({"type": "propose", "agent": NPC,
+             "proposal": {"kind": "relief", "reason": "粮价飞涨，请公库开仓赈济"}})
+    sim.until(lambda w: all(p["status"] != "open" for p in w["proposals"]["items"]), limit=400)
+    with pytest.raises(Exception, match="已经赈过"):
+        sim.run({"type": "propose", "agent": "npc-4",
+                 "proposal": {"kind": "relief", "reason": "再开一次仓吧"}})
+
+
+def test_plague_risk_announces_only_on_crossing(calm_climate, calm_cards, monkeypatch):
+    """H2: the plague warning fires once, not every midnight past the threshold."""
+    sim = _crisis_world(calm_climate, calm_cards, monkeypatch)
+    _midnights(sim, 6)
+    assert sum(1 for e in sim.events if e["type"] == "famine.plague") == 1
+
+
+def test_famine_restart_respects_cooldown(calm_climate, calm_cards, monkeypatch):
+    """H3: a stubborn drought cannot churn famines back to back."""
+    sim = _crisis_world(calm_climate, calm_cards, monkeypatch)
+    sim.world["market"]["stock"]["grain"] = 60
+    for a in sim.world["agents"].values():
+        a["hunger"] = 80
+    sim.run({"type": "propose", "agent": NPC,
+             "proposal": {"kind": "relief", "reason": "粮价飞涨，请公库开仓赈济"}})
+    sim.until(lambda w: all(p["status"] != "open" for p in w["proposals"]["items"]), limit=400)
+    # Relief passed -> recovery; drought persists -> the chain ends with a cooldown.
+    _midnights(sim, 1)
+    assert sim.world["director"].get("famine") is None
+    assert "famine_cooldown_until" in sim.world["director"]
+    _midnights(sim, 1)  # still inside the cooldown
+    assert sim.world["director"].get("famine") is None
+    _midnights(sim, 1)  # cooldown over: a new chain may begin
+    assert sim.world["director"].get("famine") is not None
+
+
+def test_disabled_mid_chain_ends_cleanly(calm_climate, calm_cards, monkeypatch, famine_cfg):
+    """B2b: disabling the chain mid-run ends it instead of freezing it."""
+    sim = _crisis_world(calm_climate, calm_cards, monkeypatch)
+    famine_cfg(enabled=False)
+    assert famine_mod.hunger_extra(sim.world) == 0  # effects gated immediately
+    _midnights(sim, 1)
+    assert sim.world["director"].get("famine") is None
+    assert any(e["type"] == "famine.end" and "停用" in e["text"] for e in sim.events)

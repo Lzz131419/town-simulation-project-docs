@@ -46,7 +46,7 @@ def effective(w: dict) -> dict:
 def yield_multiplier(w: dict) -> float:
     """Crop yield factor while a drought/famine is active (farm actions)."""
     f = famine(w)
-    if not f:
+    if not balance.famine.enabled or not f:
         return balance.director.drought_multiplier
     return effective(w)["yield_multipliers"].get(f["phase"], balance.director.drought_multiplier)
 
@@ -62,14 +62,20 @@ def yield_hint(w: dict) -> str:
 def hunger_extra(w: dict) -> int:
     """Extra hunger per interval while the town is starving."""
     f = famine(w)
-    if not f or f["phase"] not in ("shortage", "crisis"):
+    if not balance.famine.enabled or not f or f["phase"] not in ("shortage", "crisis"):
         return 0
     return effective(w)["hunger_extra"]
 
 
 def midnight(tx: Tx, rand: Rand) -> None:
-    """Advance the chain once per midnight; also ends the plain drought flag."""
+    """Advance the chain once per midnight; also ends the plain drought flag.
+
+    When the chain is disabled mid-run, an active chain ends cleanly instead
+    of freezing with its effects permanently on.
+    """
     if not balance.famine.enabled:
+        if famine(tx.state):
+            _end(tx, "荒年规则停用，饥荒事件结束")
         return
     w = tx.state
     d = w["director"]
@@ -100,6 +106,8 @@ def midnight(tx: Tx, rand: Rand) -> None:
 
     # Drought is still on: start or extend the chain.
     if f is None:
+        if w["tick"] < d.get("famine_cooldown_until", 0):
+            return  # a famine just ended in this drought; give the town a breather
         tx.set(["director", "famine"], {
             "phase": "dry", "severity": balance.famine.severity, "since": w["tick"],
             "dry_days": 1, "plague_risk": 0, "refugee_day": None, "relief_day": None,
@@ -114,8 +122,9 @@ def midnight(tx: Tx, rand: Rand) -> None:
     cfg = effective(w)
     tx.inc(["director", "tension"], cfg["tension_per_day"])
 
-    # Phase progression.
-    if f["phase"] == "dry" and f["dry_days"] >= cfg["shortage_days"]:
+    # Phase progression: days of drought, or thinning stocks, can tip the town.
+    if f["phase"] == "dry" and (f["dry_days"] >= cfg["shortage_days"]
+                                or _stocks_below(w, cfg["shortage_stock"])):
         tx.set(["director", "famine", "phase"], "shortage")
         tx.emit("famine.shortage", None, "存粮见底，粮价开始上涨，雾河镇陷入饥荒")
     elif f["phase"] == "shortage" and (f["dry_days"] >= cfg["crisis_days"] or _stocks_below(w, cfg["crisis_stock"])):
@@ -135,9 +144,10 @@ def _crisis(tx: Tx, rand: Rand, cfg: dict) -> None:
     w = tx.state
     f = w["director"]["famine"]
 
-    plague = min(100, f["plague_risk"] + cfg["plague_gain_per_day"])
+    before = f["plague_risk"]
+    plague = min(100, before + cfg["plague_gain_per_day"])
     tx.set(["director", "famine", "plague_risk"], plague)
-    if plague >= cfg["plague_threshold"]:
+    if before < cfg["plague_threshold"] <= plague:  # announce once, on crossing
         tx.emit("famine.plague", None, "饥饿的人群里开始流传疫病的传闻，人心惶惶")
 
     # Hunger-driven clashes among the starving.
@@ -193,6 +203,11 @@ def _end(tx: Tx, text: str) -> None:
     survived = len(w["agents"])
     days = max(1, (w["tick"] - f["since"]) // balance.time.ticks_per_day)
     tx.set(["director", "famine"], None)
+    if w["director"]["drought"]:
+        # The dry spell outlived this famine; pause before the next chain,
+        # so a stubborn drought cannot churn famine/relief cycles back to back.
+        tx.set(["director", "famine_cooldown_until"],
+               w["tick"] + balance.famine.restart_cooldown_days * balance.time.ticks_per_day)
     tx.emit("famine.end", None,
             f"{text}。这场持续约{days}天的荒年考验了雾河镇的每一个人，如今{survived}位居民继续生活",
             days=days, survivors=survived)
@@ -203,22 +218,30 @@ def relief(tx: Tx, proposer: str) -> dict:
 
     Grain is drawn from the shared market stock and shared among residents;
     hunger drops a little for everyone.  The chain eases into recovery.
+
+    Defensive: the vote window is a whole day, so the famine may have ended
+    or the stock may have run out since the proposal was made.  In those
+    cases nothing is distributed and the close result explains why — this
+    function must never raise, or the hall's after-tick hook would stall.
     """
     w = tx.state
     f = famine(w)
+    if f is None:
+        return {"given": 0, "note": "饥荒已经结束，无需再开仓"}
     cfg = effective(w)
-    need_famine(f, "眼下没有饥荒，不必开仓赈济")
-    stock = w["market"]["stock"]
-    if stock.get("grain", 0) < 2:
-        raise _no_grain()
+    budget = cfg["relief_stock_cost"]
+    per = cfg["relief_grain_per_person"]
     given = 0
     for a in residents(w):
-        if stock.get("grain", 0) < 1:
+        qty = min(per, w["market"]["stock"].get("grain", 0), max(0, budget - given))
+        if qty < 1:
             break
-        tx.stock("grain", -1)
-        tx.give(a["id"], "grain", 1)
+        tx.stock("grain", -qty)
+        tx.give(a["id"], "grain", qty)
         tx.stat(a["id"], "hunger", -cfg["relief_hunger_relief"])
-        given += 1
+        given += qty
+    if not given:
+        return {"given": 0, "note": "商行存粮不足，开仓无粮可分"}
     tx.set(["director", "famine", "relief_day"], clock.day(w["tick"]))
     if f["phase"] in ("shortage", "crisis"):
         _to_recovery(tx, "开仓赈济，饥荒进入恢复期")
@@ -226,15 +249,5 @@ def relief(tx: Tx, proposer: str) -> dict:
     return {"given": given}
 
 
-def need_famine(f: dict | None, text: str) -> None:
-    from ..errors import need
-    need(f is not None, text)
-
-
-def _no_grain():
-    from ..errors import RuleError
-    return RuleError("商行存粮不足，无法开仓")
-
-
 __all__ = ["famine", "active", "phase", "effective", "yield_multiplier", "yield_hint",
-           "hunger_extra", "midnight", "relief", "need_famine"]
+           "hunger_extra", "midnight", "relief"]

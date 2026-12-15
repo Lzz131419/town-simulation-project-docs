@@ -22,9 +22,6 @@ def weights(w: dict) -> dict[str, float]:
     out = {k: float(v) for k, v in D.weights.items()}
     for kind in disaster.TEMPLATES:
         out[kind] = float(balance.disaster.weights.get(kind, 0))
-    if not balance.disaster.enabled:
-        for kind in disaster.TEMPLATES:
-            out[kind] = 0
     if d["tension"] > 60:
         for k, f in (("peaceful", 2), ("festival", 2), ("dispute", 0.3), ("fire", 0.3), ("flood", 0.5)):
             out[k] *= f
@@ -46,13 +43,16 @@ def weights(w: dict) -> dict[str, float]:
     shift = balance.climate.disaster_weight_shift.get(balance.climate.year, 0)
     for kind in disaster.TEMPLATES:
         out[kind] = max(0, out[kind] + shift)
-        if disaster.active(w):
-            out[disaster.disaster(w)["kind"]] = 0
     if w["season"] == "winter":
         out["snow"] *= 2
         out["locust"] = 0
     elif w["season"] == "summer":
         out["locust"] *= 1.5
+    # Disabled config or an active chain silences all disaster cards; the
+    # zeroing happens last so no shift or season factor can revive them.
+    if not balance.disaster.enabled or disaster.active(w):
+        for kind in disaster.TEMPLATES:
+            out[kind] = 0
     return out
 
 

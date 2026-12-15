@@ -138,3 +138,11 @@
 - **气候年景**：`climate.year` 取 normal / good / bad——good 年全部产量 ×1.15、灾害卡权重 −2；bad 年产量 ×0.85、灾害卡权重 +3。一个配置旋钮同时影响丰歉与灾祸频率。
 - **恢复期**：灾害结束后居民心情逐日回升，事件日志记录 `disaster.recovery` 与 `disaster.end` 总结（含持续天数）。
 - 模板化配置见 `backend/config/balance.json` 的 `disaster` 与 `climate` 两节；调参指南见 [部署与运行说明](deployment.md)。
+
+### 饥荒链补充规则（2026-12-15 审查修复后）
+
+- 赈济每场饥荒只有一次：已有赈灾议案在表决中、或本场已赈过时，新议案会被拒绝；NPC 提案路径与玩家路径同规则。
+- 赈济执行是防御式的：投票窗口内饥荒结束或存粮耗尽时，议案照常闭会并说明原因（不会卡住议事厅）。
+- 饥荒在旱情未解时结束会进入 `restart_cooldown_days`（默认 2 天）的冷静期，之后旱情延续才会开启新一轮链。
+- shortage 阶段除连续旱天数外，谷物+面包库存 ≤`shortage_stock` 也会触发；疫病传闻只在风险跨越 `plague_threshold` 时发布一次。
+- `famine.enabled=false` 或 `disaster.enabled=false` 时：灾害卡权重归零（不受气候年景加成复活）；运行中停用会在下一个午夜干净结束激活中的链；一切减产/饥饿/粮价效果立即失效。

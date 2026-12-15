@@ -43,7 +43,7 @@ def template(w: dict, kind: str) -> dict:
 def yield_multiplier(w: dict, kind: str) -> float | None:
     """Production factor for an action category while a disaster is active."""
     d = disaster(w)
-    if not d:
+    if not balance.disaster.enabled or not d:
         return None
     tpl = template(w, d["kind"])
     if d["phase"] == "recovery":
@@ -80,10 +80,19 @@ def _onset_text(kind: str) -> str:
 
 
 def midnight(tx: Tx, rand: Rand) -> None:
-    """Advance the active chain once per midnight."""
-    if not balance.disaster.enabled:
-        return
+    """Advance the active chain once per midnight.
+
+    When the system is disabled mid-run, an active chain ends cleanly instead
+    of freezing with its effects permanently on.
+    """
     w = tx.state
+    if not balance.disaster.enabled:
+        d = disaster(w)
+        if d:
+            kind = d["kind"]
+            tx.set(["director", "disaster"], None)
+            tx.emit("disaster.end", None, "灾害规则停用，事件结束", kind=kind)
+        return
     d = disaster(w)
     if not d:
         return
@@ -93,6 +102,9 @@ def midnight(tx: Tx, rand: Rand) -> None:
     if d["phase"] == "onset" and d["days_in_phase"] > tpl["onset_days"]:
         tx.set(["director", "disaster", "phase"], "peak")
         tx.set(["director", "disaster", "days_in_phase"], 0)
+        if d["kind"] == "flood_chain" and tpl.get("bridge_days"):
+            tx.set(["director", "bridge_closed_until"],
+                   w["tick"] + tpl["bridge_days"] * balance.time.ticks_per_day)
         tx.emit("disaster.peak", None, _peak_text(d["kind"]), kind=d["kind"])
     elif d["phase"] == "peak" and d["days_in_phase"] > tpl["peak_days"]:
         tx.set(["director", "disaster", "phase"], "recovery")
@@ -146,9 +158,10 @@ def _effects(tx: Tx, rand: Rand, tpl: dict) -> None:
             tx.stat(a["id"], "mood", -tpl["mood_drain"])
         tx.emit("disaster.flood.loss", None, "河水漫进仓库，商行有些货物泡了水")
     elif kind == "plague":
-        risk = min(100, d["risk"] + tpl["risk_gain_per_day"])
+        before = d["risk"]
+        risk = min(100, before + tpl["risk_gain_per_day"])
         tx.set(["director", "disaster", "risk"], risk)
-        if risk >= tpl["risk_threshold"]:
+        if before < tpl["risk_threshold"] <= risk:  # announce once, on crossing
             tx.emit("disaster.plague.risk", None, "时疫越来越凶，坊间人心惶惶")
         sick = [a for a in residents(w) if a["kind"] == "npc" and a["mood"] <= 40]
         for a in sick:
@@ -160,6 +173,7 @@ def _effects(tx: Tx, rand: Rand, tpl: dict) -> None:
     elif kind == "snow":
         for a in residents(w):
             tx.stat(a["id"], "mood", -tpl["mood_drain"])
+            tx.stat(a["id"], "energy", -tpl["energy_extra"])
         tx.emit("disaster.snow.cold", None, "天寒地冻，大家的心情都沉沉的")
     elif kind == "locust":
         tx.emit("disaster.locust.swarm", None, "蝗虫又啃掉了一片庄稼")

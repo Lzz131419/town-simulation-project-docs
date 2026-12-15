@@ -36,7 +36,7 @@ def quote(w: dict, item: str, side: str) -> int:
         factor = mods[item]
         sell = max(sell_floor, math.floor(sell * factor + 0.5))
         buy = max(sell + 1, math.ceil(0.5 * ITEMS[item]["buy"]), math.floor(buy * factor + 0.5))
-    if famine.active(w) and item in balance.famine.food_pressure_items:
+    if balance.famine.enabled and famine.active(w) and item in balance.famine.food_pressure_items:
         cfg = famine.effective(w)
         sell = min(buy - 1, max(sell_floor, math.floor(sell * cfg["food_sell_multiplier"] + 0.5)))
         buy = max(sell + 1, math.floor(buy * cfg["food_buy_multiplier"] + 0.5))
