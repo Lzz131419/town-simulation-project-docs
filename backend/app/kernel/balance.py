@@ -129,6 +129,44 @@ class Director(_M):
     boredom_gain: int = Field(10, ge=0)
 
 
+class Famine(_M):
+    """Famine event chain.  `enabled=False` restores the plain drought card.
+
+    Phases advance at midnight: dry -> shortage -> crisis -> recovery -> end.
+    `severity_levels` override the base values for the configured severity
+    (1 轻微 / 2 显著 / 3 严重), so one knob tunes the whole chain.
+    """
+
+    enabled: bool = Field(True)
+    severity: int = Field(1, ge=1, le=3)
+    shortage_days: int = Field(3, ge=1)          # dry days before stocks thin
+    crisis_days: int = Field(6, ge=2)            # dry days before the town panics
+    shortage_stock: int = Field(10, ge=1)        # grain+bread stock that marks a shortage
+    crisis_stock: int = Field(4, ge=0)           # stock that marks the crisis
+    recover_stock: int = Field(12, ge=1)         # restocked markets end recovery early
+    recovery_days: int = Field(2, ge=1)          # calm days needed to end recovery
+    hunger_extra: int = Field(1, ge=0)           # extra hunger per interval while starving
+    food_pressure_items: tuple[str, ...] = ("grain", "bread")
+    food_buy_multiplier: float = Field(1.5, gt=1, le=3)   # residents pay more for staples
+    food_sell_multiplier: float = Field(1.2, ge=1, le=3)  # merchant pays more for staples
+    yield_multipliers: dict[str, float] = Field(default_factory=lambda: {
+        "dry": 0.5, "shortage": 0.35, "crisis": 0.2, "recovery": 0.6})
+    tension_per_day: int = Field(6, ge=0)
+    plague_gain_per_day: int = Field(15, ge=0, le=100)
+    plague_threshold: int = Field(60, ge=1, le=100)
+    relief_grain_per_person: int = Field(4, ge=1)
+    relief_hunger_relief: int = Field(10, ge=0)
+    severity_levels: dict[int, dict] = Field(default_factory=lambda: {
+        1: {},
+        2: {"shortage_days": 2, "crisis_days": 4, "hunger_extra": 2, "tension_per_day": 9,
+            "plague_gain_per_day": 25,
+            "yield_multipliers": {"dry": 0.35, "shortage": 0.25, "crisis": 0.15, "recovery": 0.5}},
+        3: {"shortage_days": 1, "crisis_days": 3, "hunger_extra": 3, "tension_per_day": 12,
+            "plague_gain_per_day": 35,
+            "yield_multipliers": {"dry": 0.25, "shortage": 0.15, "crisis": 0.1, "recovery": 0.4}},
+    })
+
+
 class Flood(_M):
     goal: int = Field(30, ge=1)
     deadline_ticks: int = Field(12, ge=1)
@@ -227,6 +265,7 @@ class Balance(_M):
     weather: Weather = Field(default_factory=Weather)
     season: Season = Field(default_factory=Season)
     director: Director = Field(default_factory=Director)
+    famine: Famine = Field(default_factory=Famine)
     flood: Flood = Field(default_factory=Flood)
     market_day: MarketDay = Field(default_factory=MarketDay)
     reputation: Reputation = Field(default_factory=Reputation)

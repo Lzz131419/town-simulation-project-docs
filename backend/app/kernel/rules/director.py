@@ -8,7 +8,7 @@ from ..content import BUILDINGS, NEWCOMERS, PLACES
 from ..rand import Rand
 from ..tx import Tx
 from ..world import NEWCOMER_COLORS, free_home_for, new_agent, project_done, residents
-from . import society
+from . import famine, society
 from .common import remember
 
 D = balance.director
@@ -50,9 +50,10 @@ def midnight(tx: Tx, rand: Rand) -> None:
     if d["fire"] and d["fire"]["until"] <= w["tick"]:
         tx.emit("fire.repaired", None, f"{PLACES[d['fire']['place']]['name']}修好了，重新开张", place=d["fire"]["place"])
         tx.set(["director", "fire"], None)
-    if d["drought"] and w["weather"] in ("rain", "storm"):
+    if not balance.famine.enabled and d["drought"] and w["weather"] in ("rain", "storm"):
         tx.set(["director", "drought"], False)
         tx.emit("drought.end", None, "一场雨解了旱情，田里又绿了")
+    famine.midnight(tx, rand)
     mood = sum(a["mood"] for a in w["agents"].values()) / max(1, len(w["agents"]))
     tension = max(0, min(100, d["tension"] - D.tension_decay + round((50 - mood) / 5)))
     card = rand.weighted("card", weights(w))

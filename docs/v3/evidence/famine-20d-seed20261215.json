@@ -1,0 +1,215 @@
+{
+  "seed": 20261215,
+  "days": 20,
+  "force": true,
+  "elapsed_seconds": 17.48,
+  "famine_active": true,
+  "final_phase": "crisis",
+  "phase_timeline": [
+    {
+      "day": 1,
+      "phase": "dry"
+    },
+    {
+      "day": 3,
+      "phase": "shortage"
+    },
+    {
+      "day": 5,
+      "phase": "recovery"
+    },
+    {
+      "day": 5,
+      "phase": null
+    },
+    {
+      "day": 6,
+      "phase": "dry"
+    },
+    {
+      "day": 8,
+      "phase": "shortage"
+    },
+    {
+      "day": 11,
+      "phase": "recovery"
+    },
+    {
+      "day": 11,
+      "phase": null
+    },
+    {
+      "day": 12,
+      "phase": "dry"
+    },
+    {
+      "day": 14,
+      "phase": "shortage"
+    },
+    {
+      "day": 17,
+      "phase": "crisis"
+    }
+  ],
+  "dry_days": 9,
+  "plague_risk": 60,
+  "treasury_start": 2000,
+  "treasury_end": 696,
+  "grain_stock_min": 81,
+  "grain_buy_price_max": 3,
+  "hunger": {
+    "lizhanbo": 42,
+    "npc-1": 36,
+    "npc-2": 42,
+    "npc-3": 36,
+    "npc-4": 47,
+    "npc-5": 87,
+    "npc-6": 42,
+    "npc-7": 65,
+    "npc-8": 64,
+    "qianjunhao": 42,
+    "sunxiang": 41,
+    "wangjue": 42,
+    "yaofuen": 42,
+    "zhangguo": 42
+  },
+  "mood": {
+    "lizhanbo": 79,
+    "npc-1": 80,
+    "npc-2": 74,
+    "npc-3": 74,
+    "npc-4": 68,
+    "npc-5": 80,
+    "npc-6": 70,
+    "npc-7": 70,
+    "npc-8": 91,
+    "qianjunhao": 85,
+    "sunxiang": 70,
+    "wangjue": 70,
+    "yaofuen": 71,
+    "zhangguo": 76
+  },
+  "money_conserved": true,
+  "timeline": [
+    {
+      "day": 1,
+      "type": "famine.begin",
+      "text": "久旱少雨，田里的庄稼开始发黄"
+    },
+    {
+      "day": 3,
+      "type": "hall.closed",
+      "text": "议案“把公共维护金调整为0%”通过（赞成7、反对0，投票率100%；公共维护金已调整为0%）"
+    },
+    {
+      "day": 3,
+      "type": "famine.shortage",
+      "text": "存粮见底，粮价开始上涨，雾河镇陷入饥荒"
+    },
+    {
+      "day": 5,
+      "type": "famine.recovery",
+      "text": "开仓赈济，饥荒进入恢复期"
+    },
+    {
+      "day": 5,
+      "type": "famine.relief",
+      "text": "商行开仓放粮13份，每户分得粮食，饥饿稍解"
+    },
+    {
+      "day": 5,
+      "type": "hall.closed",
+      "text": "议案“商行开仓赈济，向每户分发粮食”通过（赞成5、反对1，投票率86%；开仓放粮13份，居民分得粮食，饥饿稍解）"
+    },
+    {
+      "day": 5,
+      "type": "famine.end",
+      "text": "旱情未解，上一场饥荒的恢复无以为继。这场持续约4天的荒年考验了雾河镇的每一个人，如今13位居民继续生活"
+    },
+    {
+      "day": 6,
+      "type": "famine.begin",
+      "text": "久旱少雨，田里的庄稼开始发黄"
+    },
+    {
+      "day": 7,
+      "type": "hall.closed",
+      "text": "议案“把交易税调整为1%”未通过（赞成3、反对4，投票率100%）"
+    },
+    {
+      "day": 8,
+      "type": "famine.shortage",
+      "text": "存粮见底，粮价开始上涨，雾河镇陷入饥荒"
+    },
+    {
+      "day": 9,
+      "type": "hall.closed",
+      "text": "议案“把交易税调整为1%”通过（赞成7、反对0，投票率100%；交易税已调整为1%）"
+    },
+    {
+      "day": 11,
+      "type": "famine.recovery",
+      "text": "开仓赈济，饥荒进入恢复期"
+    },
+    {
+      "day": 11,
+      "type": "famine.relief",
+      "text": "商行开仓放粮13份，每户分得粮食，饥饿稍解"
+    },
+    {
+      "day": 11,
+      "type": "hall.closed",
+      "text": "议案“商行开仓赈济，向每户分发粮食”通过（赞成5、反对2，投票率100%；开仓放粮13份，居民分得粮食，饥饿稍解）"
+    },
+    {
+      "day": 11,
+      "type": "famine.end",
+      "text": "旱情未解，上一场饥荒的恢复无以为继。这场持续约5天的荒年考验了雾河镇的每一个人，如今13位居民继续生活"
+    },
+    {
+      "day": 12,
+      "type": "famine.begin",
+      "text": "久旱少雨，田里的庄稼开始发黄"
+    },
+    {
+      "day": 13,
+      "type": "hall.closed",
+      "text": "议案“从公库拨款200镇币修建修缮石桥”通过（赞成5、反对1，投票率86%；拨款200镇币已到位）"
+    },
+    {
+      "day": 14,
+      "type": "famine.shortage",
+      "text": "存粮见底，粮价开始上涨，雾河镇陷入饥荒"
+    },
+    {
+      "day": 15,
+      "type": "hall.closed",
+      "text": "议案“从公库拨款180镇币修建乌篷码头”通过（赞成7、反对1，投票率100%；拨款180镇币已到位）"
+    },
+    {
+      "day": 17,
+      "type": "hall.closed",
+      "text": "议案“从公库拨款150镇币修建灯笼街”通过（赞成8、反对0，投票率100%；拨款150镇币已到位）"
+    },
+    {
+      "day": 17,
+      "type": "famine.crisis",
+      "text": "粮仓空了，饥荒爆发，街上开始有人为口粮争吵"
+    },
+    {
+      "day": 17,
+      "type": "famine.conflict",
+      "text": "饥肠辘辘的林溪和周木为最后一点粮食争执起来"
+    },
+    {
+      "day": 19,
+      "type": "hall.closed",
+      "text": "议案“从公库拨款188镇币修建水乡戏台”通过（赞成6、反对1，投票率88%；拨款188镇币已到位）"
+    },
+    {
+      "day": 20,
+      "type": "famine.plague",
+      "text": "饥饿的人群里开始流传疫病的传闻，人心惶惶"
+    }
+  ]
+}

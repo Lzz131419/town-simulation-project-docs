@@ -9,7 +9,7 @@ from __future__ import annotations
 from ..kernel import clock
 from ..kernel.errors import need
 from ..kernel.hooks import hooks
-from ..kernel.rules import book, director, hall, society, twin
+from ..kernel.rules import book, director, famine, hall, society, twin
 from . import deliberation, reflex
 
 _installed = False
@@ -32,6 +32,8 @@ def _midnight(tx, rand) -> None:
     for aid in sorted(tx.state["agents"]):
         society.reflect(tx, aid)
     director.midnight(tx, rand)
+    if famine.active(tx.state):
+        deliberation.request_thinking(tx, "famine")
 
 
 def _hourly(tx, rand) -> None:

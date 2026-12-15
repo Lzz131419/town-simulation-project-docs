@@ -123,11 +123,24 @@ export interface Director {
   festival_day: number;
   newcomers: number;
   flood: Flood | null;
+  famine?: Famine | null;
 }
 
 export interface Family {
   group: string;
   kin: string;
+}
+
+export interface Famine {
+  phase: string;
+  severity: number;
+  since: number;
+  dry_days: number;
+  plague_risk: number;
+  refugee_day: number | null;
+  relief_day: number | null;
+  recovery_since: number | null;
+  refugees: string[];
 }
 
 export interface FeedEvent {

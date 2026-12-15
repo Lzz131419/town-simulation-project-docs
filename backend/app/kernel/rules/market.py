@@ -13,6 +13,7 @@ from ..content import ITEMS
 from ..errors import need
 from ..tx import Tx
 from ..world import is_market_day
+from . import famine
 
 
 def quote(w: dict, item: str, side: str) -> int:
@@ -35,6 +36,10 @@ def quote(w: dict, item: str, side: str) -> int:
         factor = mods[item]
         sell = max(sell_floor, math.floor(sell * factor + 0.5))
         buy = max(sell + 1, math.ceil(0.5 * ITEMS[item]["buy"]), math.floor(buy * factor + 0.5))
+    if famine.active(w) and item in balance.famine.food_pressure_items:
+        cfg = famine.effective(w)
+        sell = min(buy - 1, max(sell_floor, math.floor(sell * cfg["food_sell_multiplier"] + 0.5)))
+        buy = max(sell + 1, math.floor(buy * cfg["food_buy_multiplier"] + 0.5))
     if is_market_day(w):
         sell = min(buy - 1, math.floor(sell * balance.market_day.sell_multiplier + 0.5))
     # A poor treasury pays less: the merchant protects the town's cash.

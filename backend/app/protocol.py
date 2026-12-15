@@ -268,6 +268,18 @@ class Flood(_Wire):
     outcome: str | None
 
 
+class Famine(_Wire):
+    phase: str
+    severity: int
+    since: int
+    dry_days: int
+    plague_risk: int
+    refugee_day: int | None
+    relief_day: int | None
+    recovery_since: int | None
+    refugees: list[str]
+
+
 class Director(_Wire):
     tension: int
     boredom: int
@@ -282,6 +294,7 @@ class Director(_Wire):
     festival_day: int
     newcomers: int
     flood: Flood | None
+    famine: Famine | None = None
 
 
 class MarketDay(_Wire):

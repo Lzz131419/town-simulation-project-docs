@@ -8,7 +8,7 @@ from ..errors import need
 from ..rand import Rand
 from ..tx import Tx
 from ..world import project_done, relation, residents
-from . import civic, progress
+from . import civic, famine, progress
 from .common import change_relation, remember
 
 G = balance.governance
@@ -19,7 +19,7 @@ PARAM_NAMES = {
     "market_day_interval": "集市日间隔",
 }
 PARAM_UNITS = {"market_tax_pct": "%", "levy_pct": "%", "commission_reward_pct": "%", "market_day_interval": "天"}
-KINDS = ("param", "fund", "festival")
+KINDS = ("param", "fund", "festival", "relief")
 
 
 def describe(p: dict) -> str:
@@ -27,6 +27,8 @@ def describe(p: dict) -> str:
         return f"把{PARAM_NAMES[p['param']]}调整为{p['value']}{PARAM_UNITS[p['param']]}"
     if p["kind"] == "fund":
         return f"从公库拨款{p['amount']}镇币修建{PROJECTS[p['project']]['name']}"
+    if p["kind"] == "relief":
+        return "商行开仓赈济，向每户分发粮食"
     return "举办一场灯会"
 
 
@@ -70,6 +72,9 @@ def propose(tx: Tx, aid: str, spec: dict) -> dict:
         need(type(amount) is int and 1 <= amount <= remaining, f"拨款应在1至{remaining}之间")
         need(amount <= available(w) // 2, "拨款不能超过公库可用资金的一半")
         p.update(project=project, amount=amount)
+    elif kind == "relief":
+        need(famine.active(w), "眼下没有饥荒，不必开仓赈济")
+        need(w["market"]["stock"].get("grain", 0) >= 2, "商行存粮不足，无法开仓")
     else:
         need(project_done(w, "lantern_street"), "要先建成灯笼街才能办灯会")
         need(w["treasury"] >= G.festival_cost, "公库不够办灯会")
@@ -124,6 +129,9 @@ def npc_choice(w: dict, a: dict, p: dict, rand: Rand) -> str | None:
             score += 0.4 if pers in ("sociable", "merchant") and delta < 0 else 0
     elif p["kind"] == "fund":
         score += 0.8 if pers in ("generous", "diligent") else 0.3
+    elif p["kind"] == "relief":
+        score += 0.8 if pers in ("generous", "diligent") else (-0.3 if pers == "merchant" else 0.2)
+        score += 0.6 if a["hunger"] >= 60 else 0
     else:
         score += 1.0 if pers in ("sociable", "generous") else (-0.3 if pers == "quiet" else 0.3)
     score += rand.random(f"vote:{p['id']}:{a['id']}") - 0.5
@@ -198,5 +206,8 @@ def _execute(tx: Tx, p: dict) -> str:
         amount = min(p["amount"], max(0, available(w)))
         granted = civic.fund_project(tx, p["project"], amount)
         return f"拨款{granted}镇币已到位"
+    if p["kind"] == "relief":
+        result = famine.relief(tx, p["by"])
+        return f"开仓放粮{result['given']}份，居民分得粮食，饥饿稍解"
     from . import society
     return society.schedule_festival(tx)

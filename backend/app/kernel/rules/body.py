@@ -7,6 +7,7 @@ from ..content import BUILDINGS
 from ..errors import need
 from ..tx import Tx
 from ..world import home_spot, owned_home, free_home_for, same_family, at_bedtime
+from . import famine
 from .common import activity, change_relation, energy_cap, remember
 
 S = balance.sleep
@@ -114,6 +115,7 @@ def tick_needs(tx: Tx, aid: str) -> None:
     n = balance.needs
     if w["tick"] % n.hunger_interval_ticks == 0:
         gain = n.summer_hunger_gain if w["season"] == "summer" else n.hunger_gain
+        gain += famine.hunger_extra(w)
         tx.stat(aid, "hunger", gain)
     if w["tick"] % n.mood_interval_ticks == 3:
         drift = 0

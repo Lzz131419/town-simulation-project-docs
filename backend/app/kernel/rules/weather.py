@@ -8,6 +8,7 @@ from .. import clock
 from ..balance import balance
 from ..rand import Rand
 from ..tx import Tx
+from . import famine
 
 WEATHER = clock.WEATHER_NAMES
 
@@ -61,7 +62,7 @@ def production(w: dict, kind: str, outputs: dict[str, int]) -> tuple[dict[str, i
     if w["tick"] < d["mods_until"] and kind in d["action_mods"]:
         mods.append((d["action_mods"][kind], "今日事件增产"))
     if d["drought"] and kind in balance.season.farm_actions and weather not in ("rain", "storm"):
-        mods.append((balance.director.drought_multiplier, "干旱减产"))
+        mods.append((famine.yield_multiplier(w), famine.yield_hint(w)))
     hints = []
     for factor, hint in mods:
         outputs = {item: max(1, ceil(n * factor)) if factor >= 1 else max(1, int(n * factor))
