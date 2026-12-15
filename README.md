@@ -114,7 +114,7 @@ npm run test:legacy      # v1 规则回归
 运行多随机种子的 60 天经济模拟，检查项目进度、市场与公库资金是否持续运行：
 
 ```sh
-npm run eval:economy -- --days 60 --seeds 42,73
+npm run eval:economy -- --days 60 --seeds 42 73
 ```
 
 ### 保留MVP1课程演示
