@@ -85,9 +85,18 @@ def tick_range() -> dict:
 
 
 def commit(batches: list[Batch], results: list[tuple[int, str, dict | None, str | None]],
-           snapshot: dict | None) -> int:
-    """Persist events, command outcomes and an optional snapshot in one transaction."""
+           snapshot: dict | None, require_owner: str | None = None) -> int:
+    """Persist events, command outcomes and an optional snapshot in one transaction.
+
+    With `require_owner`, the commit is refused unless the simulation lease is
+    still held by that owner, so two hosts can never interleave events from
+    divergent worlds into one log (single-writer guarantee).
+    """
     with Session() as db:
+        if require_owner is not None:
+            lease = db.get(Lease, 1)
+            if lease is None or lease.owner != require_owner:
+                raise RuntimeError("模拟进程租约已失效，提交被拒绝")
         last = db.scalar(select(func.max(EventRow.seq))) or 0
         seq_by_command: dict[int, int] = {}
         for batch in batches:
@@ -134,7 +143,7 @@ def prune_commands(older_than: float = 3600) -> None:
 
 
 def archive_and_reset(seed: int, reset_cid: int | None = None,
-                       others: list[int] | None = None) -> tuple[dict, int]:
+                       others: list[int] | None = None, require_owner: str | None = None) -> tuple[dict, int]:
     """Archive the current database, clear the event log and seed a fresh world.
 
     Returns (world, seq).  The fresh snapshot keeps a strictly increasing seq
@@ -159,6 +168,10 @@ def archive_and_reset(seed: int, reset_cid: int | None = None,
     world = new_world(seed)
     pending_ids = ([reset_cid] if reset_cid is not None else []) + (others or [])
     with Session() as db:
+        if require_owner is not None:
+            lease = db.get(Lease, 1)
+            if lease is None or lease.owner != require_owner:
+                raise RuntimeError("模拟进程租约已失效，提交被拒绝")
         last = db.scalar(select(func.max(EventRow.seq))) or 0
         for cid in others or []:
             row = db.get(Command, cid)

@@ -98,7 +98,8 @@ class SimHost:
         if reset is not None:
             cid, _payload = reset
             others = [c for c, _ in pending if c != cid]
-            self.world, self.seq = await blocking(store.archive_and_reset, settings.seed, cid, others)
+            self.world, self.seq = await blocking(
+                store.archive_and_reset, settings.seed, cid, others, self.owner)
             return self.seq
         for cid, payload in pending:
             if payload.get("type") == "fast_forward":
@@ -163,7 +164,7 @@ class SimHost:
         if not batches and not results:
             await self._renew()
             return self.seq
-        self.seq = await blocking(store.commit, batches, results, snapshot)
+        self.seq = await blocking(store.commit, batches, results, snapshot, self.owner)
         await self._renew()
         events = [e for b in batches for e in b.events]
         for listener in self.listeners:

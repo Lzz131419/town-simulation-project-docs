@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 split = "--split" in sys.argv
-for port in (8000, 5173):
+for port in (8000, 5173, 8765):
     with socket.socket() as s:
         if s.connect_ex(("127.0.0.1", port)) == 0:
             sys.exit(f"端口 {port} 已被占用。请先关闭本项目的旧进程，或直接使用已经在运行的页面。")
