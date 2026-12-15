@@ -213,6 +213,12 @@ def _end(tx: Tx, text: str) -> None:
             days=days, survivors=survived)
 
 
+def force_end(tx: Tx, text: str) -> None:
+    """End an active chain immediately (god hand)."""
+    if famine(tx.state):
+        _end(tx, text)
+
+
 def relief(tx: Tx, proposer: str) -> dict:
     """Execute a passed relief proposal: the merchant opens the granary.
 
@@ -250,4 +256,4 @@ def relief(tx: Tx, proposer: str) -> dict:
 
 
 __all__ = ["famine", "active", "phase", "effective", "yield_multiplier", "yield_hint",
-           "hunger_extra", "midnight", "relief"]
+           "hunger_extra", "midnight", "relief", "force_end"]

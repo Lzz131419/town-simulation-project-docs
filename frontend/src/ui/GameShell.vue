@@ -16,6 +16,7 @@
     <NewspaperModal />
     <DigestModal />
     <ChronicleModal />
+    <GodPanel />
   </div>
 </template>
 
@@ -29,6 +30,7 @@ import { flyToPurse } from "./fly";
 import { itemName } from "./format";
 import ActionDock from "./hud/ActionDock.vue";
 import ChronicleModal from "./modals/ChronicleModal.vue";
+import GodPanel from "./modals/GodPanel.vue";
 import Inspect from "./hud/Inspect.vue";
 import MeCard from "./hud/MeCard.vue";
 import Plaques from "./hud/Plaques.vue";

@@ -16,6 +16,8 @@ from ..sim import store
 PLAYER_COMMANDS = {
     "act", "cancel", "wake", "control", "plan", "contract", "book.post", "book.cancel",
     "propose", "vote", "twin.approve", "twin.reject", "twin.undo", "say", "fast_forward",
+    "god.disaster", "god.drought", "god.climate", "god.weather", "god.newcomer",
+    "god.clear_disaster", "god.end_famine", "reset",
 }
 
 
@@ -31,7 +33,10 @@ async def submit(payload: dict, user_id: str | None, *, wait: bool = True) -> di
         row = await blocking(store.command, cid)
         if row and row.status != "pending":
             if row.status == "applied" and rt.mirror is not None and row.seq:
-                await rt.mirror.wait_for(row.seq, 2.0)
+                if payload.get("type") == "reset":
+                    await rt.mirror.reload()  # a fresh world, not an event extension
+                else:
+                    await rt.mirror.wait_for(row.seq, 2.0)
                 if rt.hub is not None:
                     pass  # frames are pushed by the poller
             return {"id": cid, "status": row.status, "result": row.result, "error": row.error, "seq": row.seq}

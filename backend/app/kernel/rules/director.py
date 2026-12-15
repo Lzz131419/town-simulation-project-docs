@@ -8,7 +8,7 @@ from ..content import BUILDINGS, NEWCOMERS, PERSONALITIES, PLACES
 from ..rand import Rand
 from ..tx import Tx
 from ..world import NEWCOMER_COLORS, free_home_for, new_agent, project_done, residents
-from . import disaster, famine, society
+from . import disaster, famine, society, weather as weather_mod
 from .common import remember
 
 D = balance.director
@@ -40,7 +40,7 @@ def weights(w: dict) -> dict[str, float]:
     if w["market_day"]["active"]:
         out["caravan"] = 0
     # Disaster cards follow the season and the climate-year tendency.
-    shift = balance.climate.disaster_weight_shift.get(balance.climate.year, 0)
+    shift = balance.climate.disaster_weight_shift.get(weather_mod.climate_year(w), 0)
     for kind in disaster.TEMPLATES:
         out[kind] = max(0, out[kind] + shift)
     if w["season"] == "winter":

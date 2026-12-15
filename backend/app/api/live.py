@@ -38,6 +38,13 @@ class WorldMirror:
     async def load(self) -> None:
         self.world, self.seq = await blocking(store.load_world)
 
+    async def reload(self) -> None:
+        """Rebuild the mirrored world from the store (after a town reset)."""
+        async with self.lock:
+            self.world, self.seq = await blocking(store.load_world)
+        async with self.changed:
+            self.changed.notify_all()
+
     async def refresh(self) -> list[dict]:
         """Apply new events from the log; returns them (with ops)."""
         async with self.lock:

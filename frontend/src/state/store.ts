@@ -46,6 +46,7 @@ const state = reactive({
   busy: false,
   fastForward: false,
   showChronicle: false,
+  showGod: false,
   chronicle: null as null | FeedEvent[],
 });
 

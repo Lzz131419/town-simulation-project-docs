@@ -146,28 +146,19 @@ def test_disaster_card_reaches_director(calm_climate, disaster_cfg):
 
 
 def test_climate_year_tunes_yields_and_weights():
-    from app.kernel.balance import balance as balance_mod
     from app.kernel.rules.weather import production
 
     w = new_world(5)
     outputs, _hints = production(w, "farm", {"grain": 10})
     assert outputs["grain"] == 10  # normal year: no multiplier
-    original = balance_mod.climate
-
-    def set_year(year):
-        object.__setattr__(balance_mod, "climate", balance_mod.climate.model_copy(update={"year": year}))
-
-    try:
-        set_year("good")
-        outputs, hints = production(w, "farm", {"grain": 10})
-        assert outputs["grain"] == 12  # ceil(10 * 1.15)
-        assert "风调雨顺" in hints
-        set_year("bad")
-        outputs, hints = production(w, "farm", {"grain": 10})
-        assert outputs["grain"] == 8  # int(10 * 0.85): sub-1 factors truncate
-        assert "年景不佳" in hints
-    finally:
-        object.__setattr__(balance_mod, "climate", original)
+    w["director"]["climate_year"] = "good"
+    outputs, hints = production(w, "farm", {"grain": 10})
+    assert outputs["grain"] == 12  # ceil(10 * 1.15)
+    assert "风调雨顺" in hints
+    w["director"]["climate_year"] = "bad"
+    outputs, hints = production(w, "farm", {"grain": 10})
+    assert outputs["grain"] == 8  # int(10 * 0.85): sub-1 factors truncate
+    assert "年景不佳" in hints
 
 
 def test_disaster_replays_identically(calm_climate, calm_cards):

@@ -127,6 +127,7 @@ export interface Director {
   flood: Flood | null;
   famine?: Famine | null;
   disaster?: Disaster | null;
+  climate_year?: string;
 }
 
 export interface Disaster {

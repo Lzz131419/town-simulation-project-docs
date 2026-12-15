@@ -124,3 +124,10 @@
 - **镇志编年史**：`/api/chronicle`（只含大事，过滤日常与未通过议案）+ "镇志"面板（按年·季分组的大事记 + 统计）。API 测试 2 项。
 - **人口更替**：年龄/婚配/生育/寿终/饥荒瘟疫死亡/流民离开/新居民上限 10。死者改为 `alive=false` 标记（保留档案，杜绝悬空引用）。新增 9 项测试。
 - **金样例再生成记录（第三次）**：居民新增 `birth_tick`/`spouse`/`alive` 字段与初始年龄，世界形状改变（事件计数与国库不变）；`test_weather_and_seasons_are_seeded` 改为按 `days_per_season` 推导（原断言硬编码 4 天历法）。理由与 AC：本批特性的既定变更。**人工确认**：待发起人复核（不倒填）。
+
+## 2026-12-15 上帝之手 + 重新开档
+
+- **上帝之手**：新增 `god.disaster/god.drought/god.climate/god.weather/god.newcomer/god.clear_disaster/god.end_famine` 七个内核命令（校验+事件日志+回放），年景改为世界级状态 `director.climate_year`（运行时覆盖配置默认值）。API 测试 1 项、协议补 `climate_year`。
+- **重新开档**：`store.archive_and_reset`（SQLite backup 归档 + 单事务重置；reset 行标记 applied、其余待处理行标记"小镇已重新开档"、清理不删待答行）；宿主在 pending 队列中优先处理 reset；镜像在 reset 后整体重载（不再是事件增量）。修复过程中发现并解决了三个真问题：reset 行被自己删掉导致 504、镜像不重载导致旧世界残留、金样例/类型再生成。
+- **金样例再生成记录（第四次）**：`director` 新增 `climate_year: "normal"` 字段（世界形状变化；事件计数与国库不变）。**人工确认**：待发起人复核（不倒填）。
+- 后端 142 项、v1 回归 44 项、Ruff、Prettier、构建全绿。

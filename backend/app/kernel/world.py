@@ -138,7 +138,7 @@ def new_world(seed: int = 20261130) -> dict:
             "tension": 20, "boredom": 30, "card": "peaceful", "card_text": "平静的一天",
             "bridge_closed_until": 0, "action_mods": {}, "mods_until": 0,
             "fire": None, "drought": False, "fog": False, "festival_day": 0,
-            "newcomers": 0, "flood": None,
+            "newcomers": 0, "flood": None, "climate_year": "normal",
         },
         "market_day": {"next_day": balance.governance.params["market_day_interval"][2], "active": False},
         "homes": homes,

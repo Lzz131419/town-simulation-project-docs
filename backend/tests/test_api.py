@@ -314,3 +314,45 @@ def test_chronicle_skips_rejected_proposals_and_daily_noise(client):
         assert not (e["type"] == "hall.closed" and "未通过" in e["text"])
         assert e["type"] != "card" or e["data"].get("card") in {
             "drought", "fire", "flood", "festival", "newcomer", "flood_chain", "plague", "snow", "locust"}
+
+
+def test_god_hand_commands_work(client):
+    login(client)
+    # Earlier fast-forwards may have drawn a natural disaster card; the god
+    # hand clears the stage before staging its own.
+    client.post("/api/command", json={"type": "god.clear_disaster"})
+    client.post("/api/command", json={"type": "god.end_famine"})
+    r = client.post("/api/command", json={"type": "god.disaster", "kind": "locust"})
+    assert r.status_code == 200, r.text
+    world = client.get("/api/world").json()["world"]
+    assert world["director"]["disaster"] and world["director"]["disaster"]["kind"] == "locust"
+    client.post("/api/command", json={"type": "god.weather", "weather": "rain"})
+    assert client.get("/api/world").json()["world"]["weather"] == "rain"
+    client.post("/api/command", json={"type": "god.climate", "year": "bad"})
+    world = client.get("/api/world").json()["world"]
+    assert world["director"]["climate_year"] == "bad"
+    r = client.post("/api/command", json={"type": "god.disaster", "kind": "plague"})
+    assert r.status_code == 409  # one chain at a time
+    r = client.post("/api/command", json={"type": "god.climate", "year": "worse"})
+    assert r.status_code == 409
+
+
+def test_reset_archives_and_starts_a_new_town(client):
+    login(client)
+    before_seq = client.get("/api/world").json()["seq"]
+    client.post("/api/command", json={"type": "fast_forward", "days": 1})
+    r = client.post("/api/command", json={"type": "reset"})
+    assert r.status_code == 200, r.text
+    body = client.get("/api/world").json()
+    assert body["seq"] > before_seq  # seq keeps growing, never backwards
+    world = body["world"]
+    assert world["tick"] == 0
+    assert len(world["agents"]) == 12
+    assert set(world["agents"]) == {"wangjue", "zhangguo", "lizhanbo", "sunxiang", "qianjunhao", "yaofuen",
+                                    "npc-1", "npc-2", "npc-3", "npc-4", "npc-5", "npc-6"}
+    assert client.get("/api/chronicle").json()["events"] == []
+    import glob
+    import os
+    db_path = os.environ["TOWN_DATABASE_URL"].split("///")[1]
+    archives = glob.glob(os.path.join(os.path.dirname(db_path), "archive", "*.db"))
+    assert archives, "expected an archived database copy"

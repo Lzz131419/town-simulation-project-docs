@@ -13,6 +13,11 @@ from . import disaster, famine
 WEATHER = clock.WEATHER_NAMES
 
 
+def climate_year(w: dict) -> str:
+    """Runtime year-tendency override (god hand) or the configured default."""
+    return w["director"].get("climate_year", balance.climate.year)
+
+
 def advance_climate(tx: Tx, rand: Rand) -> None:
     """Called at midnight: draw tomorrow's weather, rotate the season."""
     w = tx.state
@@ -63,7 +68,7 @@ def production(w: dict, kind: str, outputs: dict[str, int]) -> tuple[dict[str, i
         mods.append((d["action_mods"][kind], "今日事件增产"))
     if d["drought"] and kind in balance.season.farm_actions and weather not in ("rain", "storm"):
         mods.append((famine.yield_multiplier(w), famine.yield_hint(w)))
-    climate_factor = balance.climate.yield_multipliers.get(balance.climate.year)
+    climate_factor = balance.climate.yield_multipliers.get(climate_year(w))
     if climate_factor and climate_factor != 1.0:
         mods.append((climate_factor, "风调雨顺" if climate_factor > 1 else "年景不佳"))
     disaster_factor = disaster.yield_multiplier(w, kind)

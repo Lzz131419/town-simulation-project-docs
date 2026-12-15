@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import sqlite3
 import time
 from dataclasses import dataclass
+from pathlib import Path
 
 from sqlalchemy import delete, func, or_, select
 
+from ..infra.config import ROOT, settings
 from ..infra.db import Session
 from ..infra.models import Command, EventRow, Lease, Snapshot
 from ..kernel import copy_world, new_world, replay
@@ -128,6 +131,51 @@ def prune_commands(older_than: float = 3600) -> None:
     with Session() as db:
         db.execute(delete(Command).where(Command.status != "pending", Command.created < time.time() - older_than))
         db.commit()
+
+
+def archive_and_reset(seed: int, reset_cid: int | None = None,
+                       others: list[int] | None = None) -> tuple[dict, int]:
+    """Archive the current database, clear the event log and seed a fresh world.
+
+    Returns (world, seq).  The fresh snapshot keeps a strictly increasing seq
+    (old head + 1) so live clients never see a backwards jump.  The reset
+    command row is marked applied and any other pending rows are rejected in
+    the same transaction, so no submitter is left waiting forever.
+    """
+    url = settings.database_url or ""
+    if url.startswith("sqlite:///"):
+        raw = url[len("sqlite:///"):]
+        src = Path(raw) if Path(raw).is_absolute() else ROOT / raw
+        if src.exists():
+            dest_dir = src.parent / "archive"
+            dest_dir.mkdir(parents=True, exist_ok=True)
+            stamp = time.strftime("%Y%m%d-%H%M%S")
+            dest = dest_dir / f"{src.stem}-{stamp}.db"
+            live = sqlite3.connect(src)
+            try:
+                live.backup(sqlite3.connect(dest))
+            finally:
+                live.close()
+    world = new_world(seed)
+    pending_ids = ([reset_cid] if reset_cid is not None else []) + (others or [])
+    with Session() as db:
+        last = db.scalar(select(func.max(EventRow.seq))) or 0
+        for cid in others or []:
+            row = db.get(Command, cid)
+            if row:
+                row.status, row.result, row.error = "rejected", None, "小镇已重新开档"
+        if reset_cid is not None:
+            row = db.get(Command, reset_cid)
+            if row:
+                row.status, row.result, row.error, row.seq = "applied", {"reset": True}, None, last + 1
+        # Prune history rows, but keep the rows being answered this transaction
+        # so their submitters can read the outcome.
+        db.execute(delete(Command).where(Command.status != "pending", Command.id.not_in(pending_ids)))
+        db.execute(delete(EventRow))
+        db.execute(delete(Snapshot))
+        db.add(Snapshot(seq=last + 1, tick=0, state=world))
+        db.commit()
+        return world, last + 1
 
 
 def events_after(seq: int, limit: int = 5000) -> list[dict]:

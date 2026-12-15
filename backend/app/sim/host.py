@@ -93,7 +93,14 @@ class SimHost:
     async def _step(self, force_tick: bool) -> int:
         batches: list[store.Batch] = []
         results: list[tuple[int, str, dict | None, str | None]] = []
-        for cid, payload in await blocking(store.pending):
+        pending = await blocking(store.pending)
+        reset = next(((cid, p) for cid, p in pending if p.get("type") == "reset"), None)
+        if reset is not None:
+            cid, _payload = reset
+            others = [c for c, _ in pending if c != cid]
+            self.world, self.seq = await blocking(store.archive_and_reset, settings.seed, cid, others)
+            return self.seq
+        for cid, payload in pending:
             if payload.get("type") == "fast_forward":
                 days = payload.get("days")
                 if type(days) is int and 1 <= days <= settings.fast_forward_max_days:

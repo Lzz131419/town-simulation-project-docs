@@ -21,6 +21,7 @@
       <button class="ff-btn" :disabled="ffBusy" @click="fastForward(120)">快进1年</button>
     </span>
     <button class="chip chronicle-btn" :disabled="!!store.state.replay" @click="openChronicle">📜 镇志</button>
+    <button class="chip chronicle-btn" :disabled="!!store.state.replay" @click="openGod">👁 上帝之手</button>
     <p v-if="card" class="card-text">{{ card }}</p>
   </header>
 </template>
@@ -65,6 +66,9 @@ const ffBusy = computed(() => store.state.fastForward);
 function openChronicle(): void {
   store.state.showChronicle = true;
   void store.loadChronicle();
+}
+function openGod(): void {
+  store.state.showGod = true;
 }
 async function fastForward(days: number): Promise<void> {
   if (ffBusy.value) return;

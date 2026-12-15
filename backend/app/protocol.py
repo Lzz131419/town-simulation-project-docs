@@ -308,6 +308,7 @@ class Director(_Wire):
     flood: Flood | None
     famine: Famine | None = None
     disaster: Disaster | None = None
+    climate_year: str = "normal"
 
 
 class MarketDay(_Wire):
