@@ -44,6 +44,7 @@ const state = reactive({
   sound: false,
   quality: (localStorage.getItem("town.quality") as "high" | "medium" | "low" | null) ?? null,
   busy: false,
+  fastForward: false,
 });
 
 const world = shallowRef<World | null>(null);
@@ -114,6 +115,7 @@ function onMessage(msg: ServerMessage): void {
       if (state.feed.length > 160) state.feed.splice(0, state.feed.length - 160);
       for (const l of listeners) l(events);
       if (events.some((e) => e.type === "day")) setTimeout(() => void loadPaper(true), 2500);
+      if (events.some((e) => e.type === "fast_forward.done")) state.fastForward = false;
     }
     return;
   }

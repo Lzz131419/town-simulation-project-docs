@@ -17,6 +17,7 @@ from ..infra.aio import blocking
 from ..infra.config import settings
 from ..kernel import RuleError, copy_world, execute
 from ..kernel import clock
+from ..kernel.balance import balance
 from . import store
 
 log = logging.getLogger("town.sim")
@@ -39,6 +40,8 @@ class SimHost:
         self.ticks = 0
         self.errors = 0
         self.lock = asyncio.Lock()
+        self.fast_forward_ticks = 0
+        self.fast_forward_days = 0
 
     async def start(self) -> None:
         await blocking(store.ensure_world, settings.seed)
@@ -90,6 +93,15 @@ class SimHost:
         batches: list[store.Batch] = []
         results: list[tuple[int, str, dict | None, str | None]] = []
         for cid, payload in await blocking(store.pending):
+            if payload.get("type") == "fast_forward":
+                days = payload.get("days")
+                if type(days) is int and 1 <= days <= settings.fast_forward_max_days:
+                    self.fast_forward_ticks += days * balance.time.ticks_per_day
+                    self.fast_forward_days += days
+                    results.append((cid, "applied", {"queued_ticks": days * balance.time.ticks_per_day}, None))
+                else:
+                    results.append((cid, "rejected", None, f"快进天数应为1至{settings.fast_forward_max_days}之间的整数"))
+                continue
             try:
                 result = execute(self.world, payload)
             except RuleError as error:
@@ -119,6 +131,27 @@ class SimHost:
                 batches.append(store.Batch(result.events))
                 if snapshot is not None:
                     snapshot = copy_world(self.world)
+        # Fast-forward: run queued days through the ordinary tick command (full
+        # simulation including movement), one game day per step, so commits and
+        # frames stay bounded.  Deterministic: same events as live ticking.
+        if self.fast_forward_ticks:
+            per_step = balance.time.ticks_per_day
+            for _ in range(min(per_step, self.fast_forward_ticks)):
+                self.fast_forward_ticks -= 1
+                result = execute(self.world, {"type": "tick"})
+                batches.append(store.Batch(result.events))
+                self.ticks += 1
+                if self.world["tick"] % settings.snapshot_every_ticks == 0 or \
+                        clock.is_midnight(self.world["tick"]):
+                    snapshot = copy_world(self.world)
+            if not self.fast_forward_ticks:
+                days = self.fast_forward_days
+                self.fast_forward_days = 0
+                batches.append(store.Batch([{
+                    "type": "fast_forward.done", "tick": self.world["tick"], "actor": None,
+                    "text": f"时间快进完成，小镇已推进约{days}天",
+                    "data": {"days": days}, "ops": [],
+                }]))
         if not batches and not results:
             await self._renew()
             return self.seq

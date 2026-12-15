@@ -13,6 +13,10 @@
     </div>
     <span v-if="marketDay" class="chip lime">集市日</span>
     <span v-if="flood" class="chip alert">筑堤 {{ flood.donated }}/{{ flood.goal }} 木材</span>
+    <span v-if="!store.state.replay" class="chip ff" role="group" aria-label="时间快进">
+      <button class="ff-btn" :disabled="ffBusy" @click="fastForward(3)">{{ ffBusy ? "快进中…" : "⏩ 快进3天" }}</button>
+      <button class="ff-btn" :disabled="ffBusy" @click="fastForward(7)">快进7天</button>
+    </span>
     <p v-if="card" class="card-text">{{ card }}</p>
   </header>
 </template>
@@ -53,6 +57,15 @@ const flood = computed(() => {
   const f = world.value?.director.flood;
   return f && !f.settled && world.value && world.value.tick < f.deadline ? f : null;
 });
+const ffBusy = computed(() => store.state.fastForward);
+async function fastForward(days: number): Promise<void> {
+  if (ffBusy.value) return;
+  store.state.fastForward = true;
+  const ok = await store.command({ type: "fast_forward", days });
+  if (ok === null)
+    store.state.fastForward = false; // rejected: show toast, unlock
+  else setTimeout(() => (store.state.fastForward = false), 120000); // safety net
+}
 </script>
 
 <style scoped>
@@ -125,6 +138,27 @@ const flood = computed(() => {
   background: var(--red);
   color: #fff;
   min-height: 28px;
+}
+.chip.ff {
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+}
+.ff-btn {
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: var(--t-s);
+  padding: 3px 10px;
+  cursor: pointer;
+}
+.ff-btn:disabled {
+  background: var(--border);
+  color: var(--muted);
+  cursor: wait;
 }
 .card-text {
   margin: 0;

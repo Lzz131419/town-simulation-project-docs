@@ -15,7 +15,7 @@ from ..sim import store
 # Commands a logged-in player may send for themselves.
 PLAYER_COMMANDS = {
     "act", "cancel", "wake", "control", "plan", "contract", "book.post", "book.cancel",
-    "propose", "vote", "twin.approve", "twin.reject", "twin.undo", "say",
+    "propose", "vote", "twin.approve", "twin.reject", "twin.undo", "say", "fast_forward",
 }
 
 

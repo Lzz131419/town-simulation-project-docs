@@ -271,3 +271,25 @@ def test_private_events_stay_private(client):
     login(client, "wangjue")
     mine = [e["text"] for e in client.get("/api/events?limit=200").json()["events"]]
     assert any("计划" in t for t in mine)
+
+
+def test_fast_forward_advances_time_and_logs_done(client):
+    login(client)
+    before = client.get("/api/world").json()["world"]["tick"]
+    r = client.post("/api/command", json={"type": "fast_forward", "days": 1})
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "applied"
+    after = client.get("/api/world").json()["world"]["tick"]
+    assert after == before + 144
+    feed = client.get("/api/events", params={"types": "fast_forward.done"}).json()["events"]
+    assert any(e["type"] == "fast_forward.done" for e in feed)
+
+
+def test_fast_forward_rejects_out_of_range_days(client):
+    login(client)
+    before = client.get("/api/world").json()["world"]["tick"]
+    r = client.post("/api/command", json={"type": "fast_forward", "days": 999})
+    assert r.status_code == 409
+    r = client.post("/api/command", json={"type": "fast_forward", "days": 0})
+    assert r.status_code == 409
+    assert client.get("/api/world").json()["world"]["tick"] == before
