@@ -68,7 +68,8 @@ class SimHost:
 
     async def run(self) -> None:
         while self.running:
-            due = 0.25 if self.paused else self.last_tick_at + self.tick_seconds - time.monotonic()
+            due = 0.0 if self.fast_forward_ticks else (0.25 if self.paused else
+                                                       self.last_tick_at + self.tick_seconds - time.monotonic())
             try:
                 await asyncio.wait_for(self.wake.wait(), timeout=max(0.0, min(due, 0.25)))
             except asyncio.TimeoutError:
@@ -135,7 +136,7 @@ class SimHost:
         # simulation including movement), one game day per step, so commits and
         # frames stay bounded.  Deterministic: same events as live ticking.
         if self.fast_forward_ticks:
-            per_step = balance.time.ticks_per_day
+            per_step = 4 * balance.time.ticks_per_day
             for _ in range(min(per_step, self.fast_forward_ticks)):
                 self.fast_forward_ticks -= 1
                 result = execute(self.world, {"type": "tick"})

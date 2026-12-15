@@ -3,7 +3,7 @@
     "ticks_per_day": 144,
     "minutes_per_tick": 10,
     "start_minute": 480,
-    "days_per_season": 4
+    "days_per_season": 30
   },
   "movement": {
     "tiles_per_tick": 4
@@ -70,7 +70,8 @@
     ],
     "reputation_discount_at": 50,
     "reputation_buy_multiplier": 0.95,
-    "healthy_treasury": 1650
+    "healthy_treasury": 1650,
+    "buying_stops_below": 300
   },
   "book": {
     "max_open_orders": 6,
@@ -231,6 +232,21 @@
       "good": -2,
       "bad": 3
     }
+  },
+  "population": {
+    "enabled": true,
+    "max_residents": 50,
+    "marriage_relation": 85,
+    "marriage_chance": 0.02,
+    "birth_chance": 0.02,
+    "child_age_days": 30,
+    "adult_age_days": 60,
+    "elder_age_days": 300,
+    "elder_death_chance": 0.02,
+    "famine_death_chance": 0.1,
+    "plague_death_chance": 0.08,
+    "refugee_leave_chance": 0.15,
+    "newcomer_max": 10
   },
   "disaster": {
     "enabled": true,

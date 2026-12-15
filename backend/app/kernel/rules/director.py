@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from .. import clock
 from ..balance import balance
-from ..content import BUILDINGS, NEWCOMERS, PLACES
+from ..content import BUILDINGS, NEWCOMERS, PERSONALITIES, PLACES
 from ..rand import Rand
 from ..tx import Tx
 from ..world import NEWCOMER_COLORS, free_home_for, new_agent, project_done, residents
@@ -33,7 +33,7 @@ def weights(w: dict) -> dict[str, float]:
         out["fog"] = 0
     if not project_done(w, "lantern_street"):
         out["festival"] = 0
-    if d["newcomers"] >= min(D.max_newcomers, len(NEWCOMERS)):
+    if d["newcomers"] >= balance.population.newcomer_max or len(w["agents"]) >= balance.population.max_residents:
         out["newcomer"] = 0
     if d["drought"] or w["season"] == "winter":
         out["drought"] = 0
@@ -132,11 +132,27 @@ def _play(tx: Tx, rand: Rand, card: str, expires: int) -> tuple[str, dict]:
 def arrive_newcomer(tx: Tx) -> str:
     w = tx.state
     n = w["director"]["newcomers"]
-    spec = NEWCOMERS[n]
+    from . import population
+
+    if n < len(NEWCOMERS):
+        spec = NEWCOMERS[n]
+    else:
+        from ..rand import Rand
+
+        rand = Rand(w["seed"], w["tick"])
+        spec = {
+            "name": rand.choice(f"newcomer.name:{n}", population.SURNAMES) +
+                    rand.choice(f"newcomer.given:{n}", population.GIVEN),
+            "personality": rand.choice(f"newcomer.pers:{n}", tuple(PERSONALITIES)),
+            "job": rand.choice(f"newcomer.job:{n}", population.JOBS),
+            "bio": "听说雾河镇日子安稳，便坐船来了。",
+        }
     aid = f"npc-{len([a for a in w['agents'].values() if a['kind'] == 'npc']) + 1}"
     depot = BUILDINGS["depot"]["door_tile"]
+    age = 90 + (n * 29) % 160
     agent = new_agent(aid, spec["name"], kind="npc", personality=spec["personality"], x=depot[0], z=depot[1],
-                      cash=0, color=NEWCOMER_COLORS[n % len(NEWCOMER_COLORS)], job=spec["job"], bio=spec["bio"])
+                      cash=0, color=NEWCOMER_COLORS[n % len(NEWCOMER_COLORS)], job=spec["job"], bio=spec["bio"],
+                      birth_tick=-(age * balance.time.ticks_per_day))
     agent["control"] = "auto"
     agent["away"] = False
     agent["activity"] = "刚到雾河镇，四处打量"

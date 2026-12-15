@@ -13,7 +13,7 @@ from ..kernel.balance import balance
 from ..kernel.content import ACTIONS, FOOD_ACTIONS, CONSUMABLES, ITEMS, PROJECTS, RECIPES, REQUESTS, TOOL_BONUS
 from ..kernel.errors import RuleError
 from ..kernel.rand import Rand
-from ..kernel.rules import actions, book, plans, twin
+from ..kernel.rules import actions, book, plans, population, twin
 from ..kernel.rules.civic import commission_reward
 from ..kernel.rules.common import energy_cost
 from ..kernel.rules.market import buy_price, quote
@@ -51,6 +51,12 @@ def think(tx: Tx, rand: Rand, aid: str) -> None:
     """Kernel idle hook."""
     w = tx.state
     a = w["agents"][aid]
+    if population.is_child(w, a) and a["kind"] == "npc":
+        # Children play rather than work; needs (eat/sleep) still tick normally.
+        if a["activity"] != "在镇子里玩耍":
+            tx.agent_set(aid, "activity", "在镇子里玩耍")
+        tx.agent_set(aid, "next_think", w["tick"] + balance.minds.think_interval_ticks)
+        return
     if a["control"] == "plan":
         plans.run_next(tx, aid)
         return

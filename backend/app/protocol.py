@@ -77,6 +77,8 @@ class Work(_Wire):
 class Agent(_Wire):
     id: str
     name: str
+    birth_tick: int
+    spouse: str | None
     kind: Literal["player", "npc"]
     personality: str
     bio: str

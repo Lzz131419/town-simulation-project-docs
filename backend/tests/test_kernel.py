@@ -108,9 +108,11 @@ def test_rest_walks_home_sleeps_and_claims_home(sim, player):
 
 
 def test_weather_and_seasons_are_seeded():
+    from app.kernel.balance import balance
+
     a, b = new_world(3), new_world(3)
     for w in (a, b):
-        for _ in range(144 * 6):
+        for _ in range(144 * (balance.time.days_per_season + 1)):
             execute(w, {"type": "tick"})
     assert a["weather"] == b["weather"] and a["season"] == "summer"
 

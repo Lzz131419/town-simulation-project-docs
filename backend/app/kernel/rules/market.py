@@ -109,7 +109,7 @@ def merchant_sell(tx: Tx, aid: str, item: str, qty: int, *, min_ratio: float | N
     if min_ratio is not None:
         need(unit >= math.floor(ITEMS[item]["sell"] * min_ratio), "卖价低于委托契约的最低价", "contract")
     total = inv.sale_value(a["inventory"], item, qty, unit)
-    need(w["treasury"] >= total, "商行今日收购资金不足")
+    need(w["treasury"] - total >= balance.pricing.buying_stops_below, "商行资金紧张，暂停收购")
     batches = tx.take(aid, item, qty)
     tx.stock(item, qty)
     tx.transfer(None, aid, total)

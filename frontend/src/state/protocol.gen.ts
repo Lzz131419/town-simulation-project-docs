@@ -13,6 +13,8 @@ export interface Action {
 export interface Agent {
   id: string;
   name: string;
+  birth_tick: number;
+  spouse: string | null;
   kind: "player" | "npc";
   personality: string;
   bio: string;

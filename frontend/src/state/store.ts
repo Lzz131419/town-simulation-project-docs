@@ -45,6 +45,8 @@ const state = reactive({
   quality: (localStorage.getItem("town.quality") as "high" | "medium" | "low" | null) ?? null,
   busy: false,
   fastForward: false,
+  showChronicle: false,
+  chronicle: null as null | FeedEvent[],
 });
 
 const world = shallowRef<World | null>(null);
@@ -156,6 +158,15 @@ async function loadPaper(fresh = false): Promise<void> {
   }
 }
 
+async function loadChronicle(): Promise<void> {
+  try {
+    const r = await api.get<{ events: FeedEvent[] }>("/api/chronicle");
+    state.chronicle = r.events;
+  } catch (e) {
+    toast((e as ApiError).message, "bad", 5000);
+  }
+}
+
 async function boot(): Promise<void> {
   const [catalog, m] = await Promise.all([api.get<Catalog>("/api/catalog"), api.get<WorldMap>("/api/map")]);
   state.catalog = catalog;
@@ -250,6 +261,7 @@ export const store = {
   },
 
   loadPaper,
+  loadChronicle,
   loadLetters,
 
   async openReplay(): Promise<void> {

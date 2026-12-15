@@ -28,7 +28,7 @@ class Settings(BaseSettings):
 
     sim_mode: str = Field(default="embedded", pattern="^(embedded|external|off)$")
     snapshot_every_ticks: int = Field(default=144, ge=6)
-    fast_forward_max_days: int = Field(default=30, ge=1, le=365)
+    fast_forward_max_days: int = Field(default=366, ge=1, le=3660)
     cookie_secure: bool = False
     session_hours: int = Field(default=168, ge=1, le=720)
     encryption_key: str = ""

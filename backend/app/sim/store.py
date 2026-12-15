@@ -173,6 +173,45 @@ def feed(*, before: int | None = None, limit: int = 50, actor: str | None = None
     return [row_to_event(r, with_ops=False) for r in rows]
 
 
+CHRONICLE_TYPES = frozenset({
+    "famine.begin", "famine.shortage", "famine.crisis", "famine.recovery", "famine.end",
+    "famine.conflict", "famine.refugee", "famine.plague", "famine.relief",
+    "disaster.start", "disaster.peak", "disaster.recovery", "disaster.end",
+    "disaster.flood.loss", "disaster.plague.risk", "disaster.snow.cold", "disaster.locust.swarm",
+    "hall.closed", "project.completed", "festival", "festival.scheduled", "drought.end",
+    "season", "fire.repaired", "fast_forward.done",
+    "birth", "wedding", "death", "departure",
+})
+CHRONICLE_CARDS = frozenset({
+    "drought", "fire", "flood", "festival", "newcomer", "flood_chain", "plague", "snow", "locust",
+})
+
+
+def chronicle(limit: int = 400) -> list[dict]:
+    """The town chronicle: only events worth remembering, newest first.
+
+    Daily noise (work, sleep, chatter) is left to the ordinary feed; the
+    chronicle keeps disasters, famines, passed proposals, completed projects,
+    festivals, season turns and time skips.  Daily cards count only when they
+    are themselves notable (drought, fire, flood, festival, newcomer, chains).
+    """
+    with Session() as db:
+        q = (select(EventRow)
+             .where(EventRow.text != "", EventRow.type.in_(CHRONICLE_TYPES | {"card"}))
+             .order_by(EventRow.seq.desc()).limit(limit * 2))
+        rows = list(db.scalars(q))
+    out: list[dict] = []
+    for r in rows:
+        if r.type == "card" and (r.data or {}).get("card") not in CHRONICLE_CARDS:
+            continue
+        if r.type == "hall.closed" and "未通过" in (r.text or ""):
+            continue  # rejected proposals stay in the daily log
+        out.append(row_to_event(r, with_ops=False))
+        if len(out) >= limit:
+            break
+    return out
+
+
 def _parties(e: dict) -> set[str]:
     d = e["data"] or {}
     found = {d.get(k) for k in ("partner", "buyer", "seller") if d.get(k)}

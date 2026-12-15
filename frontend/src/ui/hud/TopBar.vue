@@ -14,9 +14,13 @@
     <span v-if="marketDay" class="chip lime">集市日</span>
     <span v-if="flood" class="chip alert">筑堤 {{ flood.donated }}/{{ flood.goal }} 木材</span>
     <span v-if="!store.state.replay" class="chip ff" role="group" aria-label="时间快进">
-      <button class="ff-btn" :disabled="ffBusy" @click="fastForward(3)">{{ ffBusy ? "快进中…" : "⏩ 快进3天" }}</button>
-      <button class="ff-btn" :disabled="ffBusy" @click="fastForward(7)">快进7天</button>
+      <button class="ff-btn" :disabled="ffBusy" @click="fastForward(30)">
+        {{ ffBusy ? "快进中…" : "⏩ 快进1月" }}
+      </button>
+      <button class="ff-btn" :disabled="ffBusy" @click="fastForward(60)">快进半年</button>
+      <button class="ff-btn" :disabled="ffBusy" @click="fastForward(120)">快进1年</button>
     </span>
+    <button class="chip chronicle-btn" :disabled="!!store.state.replay" @click="openChronicle">📜 镇志</button>
     <p v-if="card" class="card-text">{{ card }}</p>
   </header>
 </template>
@@ -58,6 +62,10 @@ const flood = computed(() => {
   return f && !f.settled && world.value && world.value.tick < f.deadline ? f : null;
 });
 const ffBusy = computed(() => store.state.fastForward);
+function openChronicle(): void {
+  store.state.showChronicle = true;
+  void store.loadChronicle();
+}
 async function fastForward(days: number): Promise<void> {
   if (ffBusy.value) return;
   store.state.fastForward = true;
@@ -154,6 +162,25 @@ async function fastForward(days: number): Promise<void> {
   font-size: var(--t-s);
   padding: 3px 10px;
   cursor: pointer;
+}
+.chronicle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 3px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 700;
+  font-size: var(--t-s);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.chronicle-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 .ff-btn:disabled {
   background: var(--border);

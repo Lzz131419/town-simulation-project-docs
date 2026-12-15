@@ -15,6 +15,7 @@
     </div>
     <NewspaperModal />
     <DigestModal />
+    <ChronicleModal />
   </div>
 </template>
 
@@ -27,6 +28,7 @@ import { Town3D } from "../world3d/Town3D";
 import { flyToPurse } from "./fly";
 import { itemName } from "./format";
 import ActionDock from "./hud/ActionDock.vue";
+import ChronicleModal from "./modals/ChronicleModal.vue";
 import Inspect from "./hud/Inspect.vue";
 import MeCard from "./hud/MeCard.vue";
 import Plaques from "./hud/Plaques.vue";

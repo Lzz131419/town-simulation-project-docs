@@ -293,3 +293,24 @@ def test_fast_forward_rejects_out_of_range_days(client):
     r = client.post("/api/command", json={"type": "fast_forward", "days": 0})
     assert r.status_code == 409
     assert client.get("/api/world").json()["world"]["tick"] == before
+
+
+def test_chronicle_lists_notable_events_only(client):
+    login(client)
+    client.post("/api/command", json={"type": "fast_forward", "days": 1})
+    r = client.get("/api/chronicle")
+    assert r.status_code == 200
+    events = r.json()["events"]
+    types = {e["type"] for e in events}
+    assert "fast_forward.done" in types
+    assert not (types & {"tick", "action.done", "sleep", "say"})
+
+
+def test_chronicle_skips_rejected_proposals_and_daily_noise(client):
+    login(client)
+    client.post("/api/command", json={"type": "fast_forward", "days": 2})
+    events = client.get("/api/chronicle").json()["events"]
+    for e in events:
+        assert not (e["type"] == "hall.closed" and "未通过" in e["text"])
+        assert e["type"] != "card" or e["data"].get("card") in {
+            "drought", "fire", "flood", "festival", "newcomer", "flood_chain", "plague", "snow", "locust"}

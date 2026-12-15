@@ -24,7 +24,8 @@ def _work(task: dict | None) -> dict | None:
 
 def public_agent(w: dict, a: dict) -> dict:
     out = {
-        "id": a["id"], "name": a["name"], "kind": a["kind"], "personality": a["personality"], "bio": a["bio"],
+        "id": a["id"], "name": a["name"], "birth_tick": a.get("birth_tick", 0),
+        "spouse": a.get("spouse"), "kind": a["kind"], "personality": a["personality"], "bio": a["bio"],
         "color": a["color"], "job": a["job"], "x": a["x"], "z": a["z"], "path": a["path"],
         "dest": a["dest"], "task": a["task"]["type"] if a["task"] else None, "work": _work(a["task"]), "activity": a["activity"],
         "bubble": a["bubble"], "cash": a["cash"], "energy": a["energy"], "hunger": a["hunger"], "mood": a["mood"],
@@ -68,7 +69,8 @@ def public_world(w: dict) -> dict:
     t = w["tick"]
     return {
         "tick": t, "clock": clock.label(t), "day": clock.day(t), "minute": clock.minute_of_day(t),
-        "agents": {aid: public_agent(w, a) for aid, a in sorted(w["agents"].items())},
+        "agents": {aid: public_agent(w, a) for aid, a in sorted(w["agents"].items())
+                   if a.get("alive", True)},
         **{name: section(w, name) for name in SECTIONS},
     }
 

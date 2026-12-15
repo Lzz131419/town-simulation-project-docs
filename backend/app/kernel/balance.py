@@ -22,7 +22,7 @@ class Time(_M):
     ticks_per_day: int = Field(144, ge=24)
     minutes_per_tick: int = Field(10, ge=1)
     start_minute: int = Field(480, ge=0, lt=1440)
-    days_per_season: int = Field(4, ge=1)
+    days_per_season: int = Field(30, ge=1)
 
 
 class Movement(_M):
@@ -79,6 +79,7 @@ class Pricing(_M):
     reputation_discount_at: int = Field(50, ge=0)
     reputation_buy_multiplier: float = Field(0.95, gt=0, le=1)
     healthy_treasury: int = Field(1500, ge=1)
+    buying_stops_below: int = Field(300, ge=0)  # merchant keeps a reserve; below it, buying stops
 
 
 class Book(_M):
@@ -167,6 +168,28 @@ class Famine(_M):
             "plague_gain_per_day": 35,
             "yield_multipliers": {"dry": 0.25, "shortage": 0.15, "crisis": 0.1, "recovery": 0.4}},
     })
+
+
+class Population(_M):
+    """Life cycle: marriage, birth, ageing, death and migration.
+
+    All chances are per midnight (or per season where noted); everything is
+    driven through the deterministic Rand so replays match exactly.
+    """
+
+    enabled: bool = Field(True)
+    max_residents: int = Field(50, ge=12)
+    marriage_relation: int = Field(85, ge=1, le=100)
+    marriage_chance: float = Field(0.02, ge=0, le=1)     # per eligible pair per midnight
+    birth_chance: float = Field(0.02, ge=0, le=1)        # per married couple per midnight
+    child_age_days: int = Field(30, ge=1)                # start working
+    adult_age_days: int = Field(60, ge=2)                # start marrying
+    elder_age_days: int = Field(300, ge=3)               # mortality starts
+    elder_death_chance: float = Field(0.02, ge=0, le=1)  # per midnight past elder age
+    famine_death_chance: float = Field(0.10, ge=0, le=1) # per crisis midnight, starving residents
+    plague_death_chance: float = Field(0.08, ge=0, le=1) # per plague peak midnight, sick residents
+    refugee_leave_chance: float = Field(0.15, ge=0, le=1)  # per crisis midnight for despairing leavers
+    newcomer_max: int = Field(10, ge=0)
 
 
 class Climate(_M):
@@ -306,6 +329,7 @@ class Balance(_M):
     director: Director = Field(default_factory=Director)
     famine: Famine = Field(default_factory=Famine)
     climate: Climate = Field(default_factory=Climate)
+    population: Population = Field(default_factory=Population)
     disaster: Disaster = Field(default_factory=Disaster)
     flood: Flood = Field(default_factory=Flood)
     market_day: MarketDay = Field(default_factory=MarketDay)

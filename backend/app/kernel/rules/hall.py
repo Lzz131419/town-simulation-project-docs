@@ -39,8 +39,9 @@ def available(w: dict) -> int:
 
 
 def eligible(w: dict) -> set[str]:
-    """Voters counted for quorum: system residents, present players, and twins told to vote."""
-    return {a["id"] for a in w["agents"].values()
+    """Voters counted for quorum: living system residents, present players,
+    and twins told to vote."""
+    return {a["id"] for a in residents(w)
             if a["kind"] == "npc" or not a["away"] or a["contract"]["vote"] != "abstain"}
 
 
