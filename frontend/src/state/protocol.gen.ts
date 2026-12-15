@@ -124,6 +124,17 @@ export interface Director {
   newcomers: number;
   flood: Flood | null;
   famine?: Famine | null;
+  disaster?: Disaster | null;
+}
+
+export interface Disaster {
+  kind: string;
+  severity: number;
+  since: number;
+  phase: string;
+  days_in_phase: number;
+  risk: number;
+  recovery_since: number | null;
 }
 
 export interface Family {

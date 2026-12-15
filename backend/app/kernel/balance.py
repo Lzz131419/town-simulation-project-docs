@@ -167,6 +167,43 @@ class Famine(_M):
     })
 
 
+class Climate(_M):
+    """Year tendency: one knob for crop yields and disaster card weights."""
+
+    year: str = Field("normal")  # normal | good | bad
+    yield_multipliers: dict[str, float] = Field(default_factory=lambda: {
+        "normal": 1.0, "good": 1.15, "bad": 0.85})
+    disaster_weight_shift: dict[str, int] = Field(default_factory=lambda: {
+        # added to each disaster card's weight per tendency
+        "normal": 0, "good": -2, "bad": 3})
+
+
+class Disaster(_M):
+    """Disaster chains (flood, plague, snow, locust) driven by the director.
+
+    One chain can be active at a time in `director.disaster` (None when
+    inactive).  Each template is a 3-phase machine: onset -> peak ->
+    recovery -> end, evaluated at midnight; all effects are multipliers or
+    per-day drains that stack with the famine chain.
+    """
+
+    enabled: bool = Field(True)
+    severity: int = Field(1, ge=1, le=3)
+    templates: dict[str, dict] = Field(default_factory=lambda: {
+        "flood_chain": {"onset_days": 1, "peak_days": 2, "recovery_days": 2,
+                        "market_loss_rate": 0.2, "mood_drain": 4, "bridge_days": 2},
+        "plague": {"onset_days": 1, "peak_days": 3, "recovery_days": 2,
+                   "energy_drain": 6, "mood_drain": 5, "risk_gain_per_day": 20, "risk_threshold": 60},
+        "snow": {"onset_days": 1, "peak_days": 2, "recovery_days": 1,
+                 "yield_multiplier": 0.6, "energy_extra": 2, "mood_drain": 3},
+        "locust": {"onset_days": 1, "peak_days": 2, "recovery_days": 1,
+                   "yield_multiplier": 0.15},
+    })
+    severity_days_shift: dict[int, int] = Field(default_factory=lambda: {1: 0, 2: 1, 3: 2})
+    weights: dict[str, int] = Field(default_factory=lambda: {
+        "flood_chain": 6, "plague": 4, "snow": 4, "locust": 5})
+
+
 class Flood(_M):
     goal: int = Field(30, ge=1)
     deadline_ticks: int = Field(12, ge=1)
@@ -266,6 +303,8 @@ class Balance(_M):
     season: Season = Field(default_factory=Season)
     director: Director = Field(default_factory=Director)
     famine: Famine = Field(default_factory=Famine)
+    climate: Climate = Field(default_factory=Climate)
+    disaster: Disaster = Field(default_factory=Disaster)
     flood: Flood = Field(default_factory=Flood)
     market_day: MarketDay = Field(default_factory=MarketDay)
     reputation: Reputation = Field(default_factory=Reputation)

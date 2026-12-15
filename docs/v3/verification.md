@@ -65,3 +65,35 @@
 - 两个 60 天种子（42、73）复跑：五项公共工程均完工；灯笼街分别于第 46、48 天完工。模拟结束时国库分别为 324、227，未出现资金为负。
 - 针对灯笼街缺布料的问题，反射层增加公共项目物资生产加权及出售库存预留；可贡献居民条件统一为玩家身份、指定性格或指定职业。
 - 本轮没有重跑全套后端、前端和浏览器测试；长期评估结果仅覆盖上述种子，国库仍会随模拟下降，后续可继续调节维护金和收入支出节奏。
+
+## 2026-12-15 演化小步（完善小镇 + 饥荒链 + 灾害框架）
+
+本轮在 Windows 11 + Python 3.15.0 + Node 24 上执行；未接入真实外部模型（子任务 4 经发起人确认跳过）。全部改动在分支 `feature/smallstep-01-polish-town` 与 `feature/smallstep-02-famine-chain`，未推送。
+
+### 子任务 1：完善当前小镇
+
+- **基线全绿**：后端 94 项、v1 回归 44 项、Ruff、Prettier、vue-tsc/build、docs 校验、gen:types 一致性全部通过（改动前建立）。
+- **本地冒烟**：嵌入式模拟 + API 登录（王崛，含 `default_password` 标记）、世界状态、30 秒内 tick 2→5 正常推进、居民工作与事件序列正常。
+- **经济长跑微调**：`healthy_treasury` 1500→1650（只调 balance.json，不改结算公式）。60 天双种子对比：seed 42 国库最低 173→282、结束 380→464；seed 73 最低 0→8、结束 174→193；两个种子五项公共工程均完工（与原记录一致），资金守恒。
+- **文档与环境修复**：README 的 `--seeds 42,73` 写法修正为 `--seeds 42 73`（脚本按空格解析，原写法任何平台都会失败）；requirements.lock 加平台标记（uvloop/zstandard 仅非 Windows，PyYAML 3.14+ 用 6.0.5），Windows 上 `npm run setup` 不再需要 C 编译器；新增 [部署与运行说明](deployment.md)（多 worker 粘滞、默认密码、Windows 开发）。
+- 未验证（维持原样）：Docker/CI（本机无 Docker）、真实显卡帧率、多 worker 双页面竞态。
+
+### 子任务 2：饥荒事件链
+
+- 新增 `kernel/rules/famine.py`：dry→shortage→crisis→recovery→end 五阶段链，状态在 `director.famine`；阈值、强度档（severity 1/2/3）、减产/饥饿/粮价/紧张度/瘟疫风险全参数化于 balance.json `famine` 节；`famine.enabled=false` 时回到原单日干旱行为。
+- 议事厅新增 `relief`（开仓赈济）议案：从商行库存向每户发粮并缓解饥饿；饥荒期间 NPC 会提“免维护金”与“开仓赈济”议案。
+- 深思层：饥荒期间每日午夜向系统居民发 `think.request(reason="famine")` 决策点（仅标记，不接模型）。
+- 验证：新增 13 项测试全过；后端全量 107 项通过；20 天演示（`evals/famine_eval.py --force --dry`，seed 20261215）时间线见 [famine-20d-seed20261215.json](evidence/famine-20d-seed20261215.json)：两次赈灾自救后第三轮饥荒爆发危机、口粮冲突、瘟疫流言，资金守恒。
+
+### 子任务 3：灾害与环境框架
+
+- 新增 `kernel/rules/disaster.py`：洪涝/瘟疫/雪灾/蝗灾四模板共用“发作→高峰→恢复→结束”阶段机，状态在 `director.disaster`；`disaster.severity` 延长阶段、`disaster.enabled=false` 四张灾害卡权重归零（行为不变）。
+- 气候年景 `climate.year`（normal/good/bad）：产量 ×1.15/1.0/0.85，灾害卡权重 −2/0/+3。
+- 验证：新增 9 项测试全过；后端全量 116 项、v1 回归 44 项、Ruff、Prettier、构建全部通过。
+
+### 金样例再生成记录
+
+- **原断言**：`golden_expected.json`（3 天固定命令序列，2026-12-02 前基线）。
+- **新断言**：同文件再生成（2026-12-15），事件数 4158→4158、国库 1775→1775 不变。
+- **类型计数变化**（`python -m tests.golden update` 输出）：新增 `disaster.start`、`disaster.peak`、`disaster.locust.swarm`（金样例第 3 天抽到蝗灾卡并运行了灾害链，属预期新行为）；`action.done` 489→501、`action.started` 482→500、`sleep` 41→46、`wake` 41→46、`badge` 24→20、`tick.end` 416→414。
+- **AC 依据**：文档03子任务3（灾害模板化）；**理由**：灾害卡进入每日事件卡池是本次特性的一部分，抽卡结果变化是规则变更的直接结果，而非回归；资金守恒与确定性不变量测试全部保持通过。**人工确认**：待发起人复核（本记录不倒填）。

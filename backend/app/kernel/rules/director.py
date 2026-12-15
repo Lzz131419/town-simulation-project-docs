@@ -8,17 +8,23 @@ from ..content import BUILDINGS, NEWCOMERS, PLACES
 from ..rand import Rand
 from ..tx import Tx
 from ..world import NEWCOMER_COLORS, free_home_for, new_agent, project_done, residents
-from . import famine, society
+from . import disaster, famine, society
 from .common import remember
 
 D = balance.director
 FIRE_PLACES = ("bakery", "workshop", "loom", "carpentry", "kitchen")
-NOTABLE = ("caravan", "bees", "flood", "dispute", "festival", "newcomer", "fog", "fire", "drought")
+NOTABLE = ("caravan", "bees", "flood", "dispute", "festival", "newcomer", "fog", "fire", "drought",
+           *disaster.TEMPLATES)
 
 
 def weights(w: dict) -> dict[str, float]:
     d = w["director"]
     out = {k: float(v) for k, v in D.weights.items()}
+    for kind in disaster.TEMPLATES:
+        out[kind] = float(balance.disaster.weights.get(kind, 0))
+    if not balance.disaster.enabled:
+        for kind in disaster.TEMPLATES:
+            out[kind] = 0
     if d["tension"] > 60:
         for k, f in (("peaceful", 2), ("festival", 2), ("dispute", 0.3), ("fire", 0.3), ("flood", 0.5)):
             out[k] *= f
@@ -36,6 +42,17 @@ def weights(w: dict) -> dict[str, float]:
         out["drought"] = 0
     if w["market_day"]["active"]:
         out["caravan"] = 0
+    # Disaster cards follow the season and the climate-year tendency.
+    shift = balance.climate.disaster_weight_shift.get(balance.climate.year, 0)
+    for kind in disaster.TEMPLATES:
+        out[kind] = max(0, out[kind] + shift)
+        if disaster.active(w):
+            out[disaster.disaster(w)["kind"]] = 0
+    if w["season"] == "winter":
+        out["snow"] *= 2
+        out["locust"] = 0
+    elif w["season"] == "summer":
+        out["locust"] *= 1.5
     return out
 
 
@@ -54,12 +71,13 @@ def midnight(tx: Tx, rand: Rand) -> None:
         tx.set(["director", "drought"], False)
         tx.emit("drought.end", None, "一场雨解了旱情，田里又绿了")
     famine.midnight(tx, rand)
+    disaster.midnight(tx, rand)
     mood = sum(a["mood"] for a in w["agents"].values()) / max(1, len(w["agents"]))
     tension = max(0, min(100, d["tension"] - D.tension_decay + round((50 - mood) / 5)))
     card = rand.weighted("card", weights(w))
     expires = w["tick"] + balance.time.ticks_per_day
     text, extra = _play(tx, rand, card, expires)
-    if card in ("flood", "dispute", "fire", "drought"):
+    if card in ("flood", "dispute", "fire", "drought", *disaster.TEMPLATES):
         tension = min(100, tension + 15)
     boredom = 10 if card in NOTABLE else min(100, d["boredom"] + D.boredom_gain)
     tx.set(["director", "tension"], tension)
@@ -106,6 +124,8 @@ def _play(tx: Tx, rand: Rand, card: str, expires: int) -> tuple[str, dict]:
     if card == "drought":
         tx.set(["director", "drought"], True)
         return "久不下雨，田地干裂，作物减产，盼一场雨", {}
+    if card in disaster.TEMPLATES:
+        return disaster.start(tx, card), {}
     return "平静的一天，雾河镇的生活缓缓向前", {}
 
 
