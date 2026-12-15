@@ -132,6 +132,15 @@ const agentCount = computed(() => Object.keys(world.value?.agents ?? {}).length)
 </script>
 
 <style scoped>
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(22, 22, 22, 0.42);
+  padding: 20px;
+}
 .chronicle {
   position: relative;
   width: min(680px, 92vw);
