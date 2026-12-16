@@ -1,0 +1,729 @@
+
+雾河镇：http://127.0.0.1:5173
+接口文档：http://127.0.0.1:8000/docs
+按 Ctrl+C 关闭。
+
+> mist-river-town-client@3.0.0 dev
+> vite --host 127.0.0.1 --port 5173
+
+
+  [32m[1mVITE[22m v6.4.6[39m  [2mready in [0m[1m282[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5173[22m/[39m
+INFO:     Started server process [17544]
+INFO:     Waiting for application startup.
+2026-12-15 16:48:03,256 INFO alembic.runtime.migration Context impl SQLiteImpl.
+2026-12-15 16:48:03,257 INFO alembic.runtime.migration Will assume non-transactional DDL.
+2026-12-15 16:48:03,264 INFO alembic.runtime.migration Running upgrade  -> 0001, v3 event log schema
+2026-12-15 16:48:03,511 INFO town.boot database ready
+2026-12-15 16:48:03,515 INFO town.sim simulation ready at tick 0 (seq 0)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:52201 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63370 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:57869 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:59330 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63282 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:54079 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:55923 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:64383 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53449 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53450 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63356 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57593 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:65446 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:64305 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:50762 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56666 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52831 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56443 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:64351 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:60387 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:62366 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63666 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:58559 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53113 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:49667 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:61930 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61760 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61481 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:59969 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:51336 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:55176 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58222 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:60587 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63855 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:59545 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:65464 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:64687 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:57005 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:60873 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:51506 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53521 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51888 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53150 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56064 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:55670 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:58233 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:60007 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:59528 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:58614 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:60480 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56148 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56381 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:51748 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62515 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64519 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:58356 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:52079 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:62838 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63044 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63117 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:49300 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:57132 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:50196 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53492 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:61433 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:60939 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:61509 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53476 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59893 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51628 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:54791 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:54852 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56683 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53694 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:65412 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:61059 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63930 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:57923 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63197 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63199 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51607 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50927 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61848 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63846 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:52533 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:51734 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:54472 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:65299 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56166 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63852 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53794 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:52994 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:50790 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:61617 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62860 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56389 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52832 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:59407 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:60383 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:52096 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:59954 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56516 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:51337 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:59947 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56823 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56891 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56118 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52073 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56806 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:57528 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:50748 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:49332 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63623 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:49156 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:65269 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:58774 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:57251 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:50082 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53028 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63704 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49668 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63219 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57500 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53902 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:55880 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:52296 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:59911 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:64054 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:62210 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:52412 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:51049 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53394 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53723 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:65301 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55739 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56759 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:59201 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:50166 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:60298 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53961 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53579 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:62778 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:62075 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:51014 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:61217 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:52948 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:50952 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64773 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57146 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51724 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:64722 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53851 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:61895 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:57915 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56264 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63617 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:61609 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:50169 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:65533 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:58113 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61041 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63739 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54240 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:49819 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:59306 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56935 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63683 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:51754 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:51951 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:64845 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56401 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:51822 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:57185 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63218 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:62233 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52178 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61836 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58001 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:51037 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:61502 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:61699 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:62363 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:60646 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63398 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:62857 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:57256 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:61320 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63502 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49155 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50759 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:61453 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:60454 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:57788 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:57557 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:62266 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:55230 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:58891 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:61490 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:55743 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:57245 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51316 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56007 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59956 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:62767 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:61536 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63047 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:54730 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63395 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56245 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:49667 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:49672 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53397 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63520 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59263 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52554 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:60915 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:64527 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:65090 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:53104 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:58266 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:57628 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:64577 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:61300 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:51109 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51751 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51969 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64404 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63627 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:51352 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:58198 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:54986 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:57600 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56535 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:54320 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:54124 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:55009 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:64937 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:52434 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56867 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60669 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50397 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51999 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63850 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56152 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63946 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:59783 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:62166 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:59068 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:64180 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:49667 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63071 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:49672 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56363 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56321 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60015 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62329 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:49276 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:59360 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:62410 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:50930 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:57099 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:57485 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:49673 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:62807 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:54169 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:62045 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50788 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50672 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51703 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63293 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:59295 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:60585 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56091 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56361 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:63591 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:58823 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:49407 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:60972 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:54222 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:59568 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62231 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60277 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53650 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:51862 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64029 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58115 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49849 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:55999 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:52686 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:50632 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:64399 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:56022 - "WebSocket /api/ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:55367 - "GET /api/messages?peek=1 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57280 - "GET /api/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57281 - "GET /api/map HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51363 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51364 - "GET /api/catalog HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51365 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51366 - "GET /api/events?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57122 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:57429 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57430 - "GET /api/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57141 - "POST /api/command HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49223 - "POST /api/command HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60069 - "POST /api/command HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65260 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58285 - "GET /api/newspapers?limit=7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60810 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49940 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54554 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65521 - "GET /api/chronicle HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65238 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64640 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50378 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62568 - "GET /api/chronicle HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54077 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63041 - "GET /api/chronicle HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62931 - "GET /api/chronicle HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57129 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56165 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61034 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54669 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53706 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52634 - "GET /api/newspapers?limit=7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56909 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54468 - "GET /api/chronicle HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62791 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63520 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55298 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53913 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65017 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50621 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63905 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55812 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51025 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62006 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59742 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54184 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56310 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52561 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51843 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60529 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63921 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56191 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53534 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55137 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60879 - "GET /api/chronicle HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58317 - "GET /api/model HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57705 - "POST /api/command HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:52506 - "POST /api/command HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57356 - "POST /api/command HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55829 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59798 - "GET /api/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59799 - "GET /api/catalog HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59800 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59801 - "GET /api/events?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58187 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58189 - "GET /api/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58188 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58151 - "GET /api/chronicle HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60860 - "GET /api/chronicle HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58978 - "GET /api/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58979 - "GET /api/catalog HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58980 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60601 - "GET /api/events?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53515 - "GET /api/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53514 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58200 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:51125 - "GET /api/archives HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58563 - "GET /api/report HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59105 - "GET /api/events?limit=60&before=76904 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52911 - "POST /api/auth/logout HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59225 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59410 - "GET /api/catalog HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64899 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61410 - "GET /api/events?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53908 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58660 - "GET /api/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58659 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61580 - "POST /api/command HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55119 - "POST /api/command HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52089 - "POST /api/command HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57507 - "POST /api/command HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57561 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61627 - "GET /api/chronicle HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54240 - "GET /api/chronicle HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60060 - "GET /api/history/range HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59798 - "GET /api/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59799 - "GET /api/catalog HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59800 - "GET /api/map HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62403 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56023 - "GET /api/events?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63904 - "GET /api/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63903 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52096 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:52097 - "GET /api/twin/digest?since=17421 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62038 - "GET /api/chronicle HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55041 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54065 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57203 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+[2m21:54:08[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/ui/modals/ChronicleModal.vue?vue&type=style&index=0&scoped=3b1fe829&lang.css[22m
+INFO:     127.0.0.1:51322 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63753 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51533 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:53041 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54477 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58221 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53760 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:61199 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62972 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:60059 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59667 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:57689 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59038 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:52997 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49941 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:52971 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62676 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:53848 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64957 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+[2m22:03:13[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.vue, /src/ui/LoginScreen.vue, /src/ui/mobile/Companion.vue, /src/ui/GameShell.vue, /src/ui/hud/MeCard.vue, /src/ui/modals/DigestModal.vue, /src/ui/hud/Timeline.vue, /src/ui/panels/LettersPanel.vue, /src/ui/hud/TopBar.vue, /src/ui/hud/Ticker.vue, /src/ui/panels/HallPanel.vue, /src/ui/hud/Purse.vue, /src/ui/hud/ActionDock.vue, /src/ui/hud/Inspect.vue, /src/ui/panels/TwinPanel.vue, /src/ui/ItemGlyph.vue, /src/ui/panels/NeighborsPanel.vue, /src/ui/panels/LogPanel.vue, /src/ui/panels/HandbookPanel.vue, /src/ui/panels/MarketPanel.vue, /src/ui/modals/ChronicleModal.vue, /src/ui/hud/Plaques.vue, /src/ui/panels/Drawer.vue, /src/ui/modals/NewspaperModal.vue, /src/ui/panels/ArchivePanel.vue[22m
+[2m22:03:13[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/ui/GameShell.vue, /src/ui/GameShell.vue?vue&type=style&index=0&scoped=371137f4&lang.css[22m
+[2m22:03:13[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/ui/hud/TopBar.vue, /src/ui/hud/TopBar.vue?vue&type=style&index=0&scoped=f0ae645a&lang.css[22m
+INFO:     127.0.0.1:65090 - "GET /api/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65091 - "GET /api/catalog HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65092 - "GET /api/world HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49339 - "GET /api/events?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49975 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:62473 - "GET /api/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62472 - "GET /api/newspapers/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59234 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50275 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:50639 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:49239 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64344 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51895 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:61483 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:51263 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62140 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58637 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:49924 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:59679 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57116 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50732 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:63137 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:59806 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58524 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60662 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:61132 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:55052 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52328 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56942 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:56605 - "WebSocket /api/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:50841 - "GET /api/messages?peek=1 HTTP/1.1" 200 OK

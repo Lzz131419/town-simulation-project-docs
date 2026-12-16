@@ -23,10 +23,13 @@ def work(tx: Tx, aid: str) -> dict:
 
 
 def commission_reward(w: dict, item: str) -> int:
+    """Delivery pay, scaled by treasury liquidity and never paid out of the
+    merchant's emergency reserve (see pricing.buying_stops_below)."""
     from .market import liquidity
 
     reward = round(REQUESTS[item]["reward"] * param(w, "commission_reward_pct") / 100 * liquidity(w))
-    return max(1, reward * (balance.market_day.delivery_multiplier if is_market_day(w) else 1))
+    reward = max(1, reward * (balance.market_day.delivery_multiplier if is_market_day(w) else 1))
+    return min(reward, max(0, w["treasury"] - balance.pricing.buying_stops_below))
 
 
 def deliver(tx: Tx, aid: str, item: str) -> dict:
@@ -41,7 +44,7 @@ def deliver(tx: Tx, aid: str, item: str) -> dict:
     for key, n in req["inputs"].items():
         need(inv.qty(a["inventory"], key) >= n, f"委托需要{goods_text(req['inputs'])}")
     reward = commission_reward(w, item)
-    need(w["treasury"] >= reward, "公共委托预算不足")
+    need(reward >= 1, "公库紧张，委托报酬暂停发放")
     for key, n in req["inputs"].items():
         tx.take(aid, key, n)
         tx.stock(key, n)  # delivered goods return to the town's shared stock

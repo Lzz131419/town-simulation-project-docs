@@ -13,6 +13,8 @@ export interface Action {
 export interface Agent {
   id: string;
   name: string;
+  birth_tick: number;
+  spouse: string | null;
   kind: "player" | "npc";
   personality: string;
   bio: string;
@@ -123,11 +125,36 @@ export interface Director {
   festival_day: number;
   newcomers: number;
   flood: Flood | null;
+  famine?: Famine | null;
+  disaster?: Disaster | null;
+  climate_year?: string;
+}
+
+export interface Disaster {
+  kind: string;
+  severity: number;
+  since: number;
+  phase: string;
+  days_in_phase: number;
+  risk: number;
+  recovery_since: number | null;
 }
 
 export interface Family {
   group: string;
   kin: string;
+}
+
+export interface Famine {
+  phase: string;
+  severity: number;
+  since: number;
+  dry_days: number;
+  plague_risk: number;
+  refugee_day: number | null;
+  relief_day: number | null;
+  recovery_since: number | null;
+  refugees: string[];
 }
 
 export interface FeedEvent {

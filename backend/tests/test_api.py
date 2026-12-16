@@ -271,3 +271,88 @@ def test_private_events_stay_private(client):
     login(client, "wangjue")
     mine = [e["text"] for e in client.get("/api/events?limit=200").json()["events"]]
     assert any("计划" in t for t in mine)
+
+
+def test_fast_forward_advances_time_and_logs_done(client):
+    login(client)
+    before = client.get("/api/world").json()["world"]["tick"]
+    r = client.post("/api/command", json={"type": "fast_forward", "days": 1})
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "applied"
+    after = client.get("/api/world").json()["world"]["tick"]
+    assert after == before + 144
+    feed = client.get("/api/events", params={"types": "fast_forward.done"}).json()["events"]
+    assert any(e["type"] == "fast_forward.done" for e in feed)
+
+
+def test_fast_forward_rejects_out_of_range_days(client):
+    login(client)
+    before = client.get("/api/world").json()["world"]["tick"]
+    r = client.post("/api/command", json={"type": "fast_forward", "days": 999})
+    assert r.status_code == 409
+    r = client.post("/api/command", json={"type": "fast_forward", "days": 0})
+    assert r.status_code == 409
+    assert client.get("/api/world").json()["world"]["tick"] == before
+
+
+def test_chronicle_lists_notable_events_only(client):
+    login(client)
+    client.post("/api/command", json={"type": "fast_forward", "days": 1})
+    r = client.get("/api/chronicle")
+    assert r.status_code == 200
+    events = r.json()["events"]
+    types = {e["type"] for e in events}
+    assert "fast_forward.done" in types
+    assert not (types & {"tick", "action.done", "sleep", "say"})
+
+
+def test_chronicle_skips_rejected_proposals_and_daily_noise(client):
+    login(client)
+    client.post("/api/command", json={"type": "fast_forward", "days": 2})
+    events = client.get("/api/chronicle").json()["events"]
+    for e in events:
+        assert not (e["type"] == "hall.closed" and "未通过" in e["text"])
+        assert e["type"] != "card" or e["data"].get("card") in {
+            "drought", "fire", "flood", "festival", "newcomer", "flood_chain", "plague", "snow", "locust"}
+
+
+def test_god_hand_commands_work(client):
+    login(client)
+    # Earlier fast-forwards may have drawn a natural disaster card; the god
+    # hand clears the stage before staging its own.
+    client.post("/api/command", json={"type": "god.clear_disaster"})
+    client.post("/api/command", json={"type": "god.end_famine"})
+    r = client.post("/api/command", json={"type": "god.disaster", "kind": "locust"})
+    assert r.status_code == 200, r.text
+    world = client.get("/api/world").json()["world"]
+    assert world["director"]["disaster"] and world["director"]["disaster"]["kind"] == "locust"
+    client.post("/api/command", json={"type": "god.weather", "weather": "rain"})
+    assert client.get("/api/world").json()["world"]["weather"] == "rain"
+    client.post("/api/command", json={"type": "god.climate", "year": "bad"})
+    world = client.get("/api/world").json()["world"]
+    assert world["director"]["climate_year"] == "bad"
+    r = client.post("/api/command", json={"type": "god.disaster", "kind": "plague"})
+    assert r.status_code == 409  # one chain at a time
+    r = client.post("/api/command", json={"type": "god.climate", "year": "worse"})
+    assert r.status_code == 409
+
+
+def test_reset_archives_and_starts_a_new_town(client):
+    login(client)
+    before_seq = client.get("/api/world").json()["seq"]
+    client.post("/api/command", json={"type": "fast_forward", "days": 1})
+    r = client.post("/api/command", json={"type": "reset"})
+    assert r.status_code == 200, r.text
+    body = client.get("/api/world").json()
+    assert body["seq"] > before_seq  # seq keeps growing, never backwards
+    world = body["world"]
+    assert world["tick"] == 0
+    assert len(world["agents"]) == 12
+    assert set(world["agents"]) == {"wangjue", "zhangguo", "lizhanbo", "sunxiang", "qianjunhao", "yaofuen",
+                                    "npc-1", "npc-2", "npc-3", "npc-4", "npc-5", "npc-6"}
+    assert client.get("/api/chronicle").json()["events"] == []
+    import glob
+    import os
+    db_path = os.environ["TOWN_DATABASE_URL"].split("///")[1]
+    archives = glob.glob(os.path.join(os.path.dirname(db_path), "archive", "*.db"))
+    assert archives, "expected an archived database copy"

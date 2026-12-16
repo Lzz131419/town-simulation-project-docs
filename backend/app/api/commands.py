@@ -15,7 +15,9 @@ from ..sim import store
 # Commands a logged-in player may send for themselves.
 PLAYER_COMMANDS = {
     "act", "cancel", "wake", "control", "plan", "contract", "book.post", "book.cancel",
-    "propose", "vote", "twin.approve", "twin.reject", "twin.undo", "say",
+    "propose", "vote", "twin.approve", "twin.reject", "twin.undo", "say", "fast_forward",
+    "god.disaster", "god.drought", "god.climate", "god.weather", "god.newcomer",
+    "god.clear_disaster", "god.end_famine", "reset",
 }
 
 
@@ -26,17 +28,26 @@ async def submit(payload: dict, user_id: str | None, *, wait: bool = True) -> di
     if not wait:
         return {"id": cid, "status": "pending"}
     end = time.monotonic() + settings.command_timeout
+    cap = time.monotonic() + max(300.0, settings.command_timeout)  # hard cap even during fast-forward
     delay = 0.02
     while time.monotonic() < end:
         row = await blocking(store.command, cid)
         if row and row.status != "pending":
             if row.status == "applied" and rt.mirror is not None and row.seq:
-                await rt.mirror.wait_for(row.seq, 2.0)
+                if payload.get("type") == "reset":
+                    await rt.mirror.reload()  # a fresh world, not an event extension
+                else:
+                    await rt.mirror.wait_for(row.seq, 2.0)
                 if rt.hub is not None:
                     pass  # frames are pushed by the poller
             return {"id": cid, "status": row.status, "result": row.result, "error": row.error, "seq": row.seq}
         await asyncio.sleep(delay)
         delay = min(0.2, delay * 1.5)
+        # A fast-forward step chews up to 4 game days (~seconds) and commands
+        # queue behind it; keep the window open so the player never gets a
+        # timeout just because the town is busy skipping time.
+        if rt.host is not None and rt.host.fast_forward_ticks:
+            end = max(end, min(cap, time.monotonic() + settings.command_timeout))
     raise HTTPException(504, "小镇暂时没有响应，请稍后再试")
 
 

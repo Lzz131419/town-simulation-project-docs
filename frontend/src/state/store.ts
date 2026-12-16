@@ -44,6 +44,10 @@ const state = reactive({
   sound: false,
   quality: (localStorage.getItem("town.quality") as "high" | "medium" | "low" | null) ?? null,
   busy: false,
+  fastForward: false,
+  showChronicle: false,
+  showGod: false,
+  chronicle: null as null | FeedEvent[],
 });
 
 const world = shallowRef<World | null>(null);
@@ -114,6 +118,7 @@ function onMessage(msg: ServerMessage): void {
       if (state.feed.length > 160) state.feed.splice(0, state.feed.length - 160);
       for (const l of listeners) l(events);
       if (events.some((e) => e.type === "day")) setTimeout(() => void loadPaper(true), 2500);
+      if (events.some((e) => e.type === "fast_forward.done")) state.fastForward = false;
     }
     return;
   }
@@ -151,6 +156,15 @@ async function loadPaper(fresh = false): Promise<void> {
     }
   } catch {
     /* no paper yet */
+  }
+}
+
+async function loadChronicle(): Promise<void> {
+  try {
+    const r = await api.get<{ events: FeedEvent[] }>("/api/chronicle");
+    state.chronicle = r.events;
+  } catch (e) {
+    toast((e as ApiError).message, "bad", 5000);
   }
 }
 
@@ -248,6 +262,7 @@ export const store = {
   },
 
   loadPaper,
+  loadChronicle,
   loadLetters,
 
   async openReplay(): Promise<void> {

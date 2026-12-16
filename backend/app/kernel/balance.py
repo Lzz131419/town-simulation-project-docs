@@ -22,7 +22,7 @@ class Time(_M):
     ticks_per_day: int = Field(144, ge=24)
     minutes_per_tick: int = Field(10, ge=1)
     start_minute: int = Field(480, ge=0, lt=1440)
-    days_per_season: int = Field(4, ge=1)
+    days_per_season: int = Field(30, ge=1)
 
 
 class Movement(_M):
@@ -79,6 +79,7 @@ class Pricing(_M):
     reputation_discount_at: int = Field(50, ge=0)
     reputation_buy_multiplier: float = Field(0.95, gt=0, le=1)
     healthy_treasury: int = Field(1500, ge=1)
+    buying_stops_below: int = Field(300, ge=0)  # merchant keeps a reserve; below it, buying stops
 
 
 class Book(_M):
@@ -127,6 +128,105 @@ class Director(_M):
     max_newcomers: int = Field(3, ge=0)
     tension_decay: int = Field(8, ge=0)
     boredom_gain: int = Field(10, ge=0)
+
+
+class Famine(_M):
+    """Famine event chain.  `enabled=False` restores the plain drought card.
+
+    Phases advance at midnight: dry -> shortage -> crisis -> recovery -> end.
+    `severity_levels` override the base values for the configured severity
+    (1 轻微 / 2 显著 / 3 严重), so one knob tunes the whole chain.
+    """
+
+    enabled: bool = Field(True)
+    severity: int = Field(1, ge=1, le=3)
+    shortage_days: int = Field(3, ge=1)          # dry days before stocks thin
+    crisis_days: int = Field(6, ge=2)            # dry days before the town panics
+    shortage_stock: int = Field(10, ge=1)        # grain+bread stock that marks a shortage
+    crisis_stock: int = Field(4, ge=0)           # stock that marks the crisis
+    recover_stock: int = Field(12, ge=1)         # restocked markets end recovery early
+    recovery_days: int = Field(2, ge=1)          # calm days needed to end recovery
+    restart_cooldown_days: int = Field(2, ge=1)  # drought pause before the next famine
+    hunger_extra: int = Field(1, ge=0)           # extra hunger per interval while starving
+    food_pressure_items: tuple[str, ...] = ("grain", "bread")
+    food_buy_multiplier: float = Field(1.5, gt=1, le=3)   # residents pay more for staples
+    food_sell_multiplier: float = Field(1.2, ge=1, le=3)  # merchant pays more for staples
+    yield_multipliers: dict[str, float] = Field(default_factory=lambda: {
+        "dry": 0.5, "shortage": 0.35, "crisis": 0.2, "recovery": 0.6})
+    tension_per_day: int = Field(6, ge=0)
+    plague_gain_per_day: int = Field(15, ge=0, le=100)
+    plague_threshold: int = Field(60, ge=1, le=100)
+    relief_grain_per_person: int = Field(4, ge=1)
+    relief_hunger_relief: int = Field(10, ge=0)
+    relief_stock_cost: int = Field(40, ge=1)      # max grain drawn from merchant stock
+    severity_levels: dict[int, dict] = Field(default_factory=lambda: {
+        1: {},
+        2: {"shortage_days": 2, "crisis_days": 4, "hunger_extra": 2, "tension_per_day": 9,
+            "plague_gain_per_day": 25,
+            "yield_multipliers": {"dry": 0.35, "shortage": 0.25, "crisis": 0.15, "recovery": 0.5}},
+        3: {"shortage_days": 1, "crisis_days": 3, "hunger_extra": 3, "tension_per_day": 12,
+            "plague_gain_per_day": 35,
+            "yield_multipliers": {"dry": 0.25, "shortage": 0.15, "crisis": 0.1, "recovery": 0.4}},
+    })
+
+
+class Population(_M):
+    """Life cycle: marriage, birth, ageing, death and migration.
+
+    All chances are per midnight (or per season where noted); everything is
+    driven through the deterministic Rand so replays match exactly.
+    """
+
+    enabled: bool = Field(True)
+    max_residents: int = Field(50, ge=12)
+    marriage_relation: int = Field(85, ge=1, le=100)
+    marriage_chance: float = Field(0.02, ge=0, le=1)     # per eligible pair per midnight
+    birth_chance: float = Field(0.02, ge=0, le=1)        # per married couple per midnight
+    child_age_days: int = Field(30, ge=1)                # start working
+    adult_age_days: int = Field(60, ge=2)                # start marrying
+    elder_age_days: int = Field(300, ge=3)               # mortality starts
+    elder_death_chance: float = Field(0.02, ge=0, le=1)  # per midnight past elder age
+    famine_death_chance: float = Field(0.10, ge=0, le=1) # per crisis midnight, starving residents
+    plague_death_chance: float = Field(0.08, ge=0, le=1) # per plague peak midnight, sick residents
+    refugee_leave_chance: float = Field(0.15, ge=0, le=1)  # per crisis midnight for despairing leavers
+    newcomer_max: int = Field(10, ge=0)
+
+
+class Climate(_M):
+    """Year tendency: one knob for crop yields and disaster card weights."""
+
+    year: str = Field("normal")  # normal | good | bad
+    yield_multipliers: dict[str, float] = Field(default_factory=lambda: {
+        "normal": 1.0, "good": 1.15, "bad": 0.85})
+    disaster_weight_shift: dict[str, int] = Field(default_factory=lambda: {
+        # added to each disaster card's weight per tendency
+        "normal": 0, "good": -2, "bad": 3})
+
+
+class Disaster(_M):
+    """Disaster chains (flood, plague, snow, locust) driven by the director.
+
+    One chain can be active at a time in `director.disaster` (None when
+    inactive).  Each template is a 3-phase machine: onset -> peak ->
+    recovery -> end, evaluated at midnight; all effects are multipliers or
+    per-day drains that stack with the famine chain.
+    """
+
+    enabled: bool = Field(True)
+    severity: int = Field(1, ge=1, le=3)
+    templates: dict[str, dict] = Field(default_factory=lambda: {
+        "flood_chain": {"onset_days": 1, "peak_days": 2, "recovery_days": 2,
+                        "market_loss_rate": 0.2, "mood_drain": 4, "bridge_days": 2},
+        "plague": {"onset_days": 1, "peak_days": 3, "recovery_days": 2,
+                   "energy_drain": 6, "mood_drain": 5, "risk_gain_per_day": 20, "risk_threshold": 60},
+        "snow": {"onset_days": 1, "peak_days": 2, "recovery_days": 1,
+                 "yield_multiplier": 0.6, "energy_extra": 2, "mood_drain": 3},
+        "locust": {"onset_days": 1, "peak_days": 2, "recovery_days": 1,
+                   "yield_multiplier": 0.15},
+    })
+    severity_days_shift: dict[int, int] = Field(default_factory=lambda: {1: 0, 2: 1, 3: 2})
+    weights: dict[str, int] = Field(default_factory=lambda: {
+        "flood_chain": 6, "plague": 4, "snow": 4, "locust": 5})
 
 
 class Flood(_M):
@@ -227,6 +327,10 @@ class Balance(_M):
     weather: Weather = Field(default_factory=Weather)
     season: Season = Field(default_factory=Season)
     director: Director = Field(default_factory=Director)
+    famine: Famine = Field(default_factory=Famine)
+    climate: Climate = Field(default_factory=Climate)
+    population: Population = Field(default_factory=Population)
+    disaster: Disaster = Field(default_factory=Disaster)
     flood: Flood = Field(default_factory=Flood)
     market_day: MarketDay = Field(default_factory=MarketDay)
     reputation: Reputation = Field(default_factory=Reputation)

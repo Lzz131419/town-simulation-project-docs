@@ -77,6 +77,8 @@ class Work(_Wire):
 class Agent(_Wire):
     id: str
     name: str
+    birth_tick: int
+    spouse: str | None
     kind: Literal["player", "npc"]
     personality: str
     bio: str
@@ -268,6 +270,28 @@ class Flood(_Wire):
     outcome: str | None
 
 
+class Famine(_Wire):
+    phase: str
+    severity: int
+    since: int
+    dry_days: int
+    plague_risk: int
+    refugee_day: int | None
+    relief_day: int | None
+    recovery_since: int | None
+    refugees: list[str]
+
+
+class Disaster(_Wire):
+    kind: str
+    severity: int
+    since: int
+    phase: str
+    days_in_phase: int
+    risk: int
+    recovery_since: int | None
+
+
 class Director(_Wire):
     tension: int
     boredom: int
@@ -282,6 +306,9 @@ class Director(_Wire):
     festival_day: int
     newcomers: int
     flood: Flood | None
+    famine: Famine | None = None
+    disaster: Disaster | None = None
+    climate_year: str = "normal"
 
 
 class MarketDay(_Wire):

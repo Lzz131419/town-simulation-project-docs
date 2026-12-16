@@ -38,6 +38,13 @@ class WorldMirror:
     async def load(self) -> None:
         self.world, self.seq = await blocking(store.load_world)
 
+    async def reload(self) -> None:
+        """Rebuild the mirrored world from the store (after a town reset)."""
+        async with self.lock:
+            self.world, self.seq = await blocking(store.load_world)
+        async with self.changed:
+            self.changed.notify_all()
+
     async def refresh(self) -> list[dict]:
         """Apply new events from the log; returns them (with ops)."""
         async with self.lock:
@@ -51,7 +58,17 @@ class WorldMirror:
                     return events
                 if e["type"] == "tick":
                     self.tick_at = time.monotonic()
-                replay(self.world, [e])
+                try:
+                    replay(self.world, [e])
+                except Exception:
+                    # A single bad event must not brick the mirror: fall back to
+                    # the latest snapshot and resume from there.
+                    log.exception("mirror replay failed at seq %s; reloading from latest snapshot", e["seq"])
+                    try:
+                        self.world, self.seq = await blocking(store.load_world)
+                    except Exception:
+                        log.exception("mirror reload failed; keeping last good state")
+                    return events
                 self.seq = e["seq"]
             for listener in self.listeners:
                 await listener(events)
@@ -63,9 +80,14 @@ class WorldMirror:
         return min(0.999, max(0.0, (time.monotonic() - self.tick_at) / settings.effective_tick_seconds))
 
     async def wait_for(self, seq: int, timeout: float) -> None:
+        """Best-effort catch-up: never raises, so command acks cannot fail on it."""
         end = time.monotonic() + timeout
         while self.seq < seq and time.monotonic() < end:
-            await self.refresh()
+            try:
+                await self.refresh()
+            except Exception:
+                log.exception("mirror catch-up failed at seq %s", seq)
+                return
             if self.seq >= seq:
                 return
             await asyncio.sleep(0.03)

@@ -13,6 +13,7 @@ from ..content import ITEMS
 from ..errors import need
 from ..tx import Tx
 from ..world import is_market_day
+from . import famine
 
 
 def quote(w: dict, item: str, side: str) -> int:
@@ -35,6 +36,10 @@ def quote(w: dict, item: str, side: str) -> int:
         factor = mods[item]
         sell = max(sell_floor, math.floor(sell * factor + 0.5))
         buy = max(sell + 1, math.ceil(0.5 * ITEMS[item]["buy"]), math.floor(buy * factor + 0.5))
+    if balance.famine.enabled and famine.active(w) and item in balance.famine.food_pressure_items:
+        cfg = famine.effective(w)
+        sell = min(buy - 1, max(sell_floor, math.floor(sell * cfg["food_sell_multiplier"] + 0.5)))
+        buy = max(sell + 1, math.floor(buy * cfg["food_buy_multiplier"] + 0.5))
     if is_market_day(w):
         sell = min(buy - 1, math.floor(sell * balance.market_day.sell_multiplier + 0.5))
     # A poor treasury pays less: the merchant protects the town's cash.
@@ -104,7 +109,7 @@ def merchant_sell(tx: Tx, aid: str, item: str, qty: int, *, min_ratio: float | N
     if min_ratio is not None:
         need(unit >= math.floor(ITEMS[item]["sell"] * min_ratio), "卖价低于委托契约的最低价", "contract")
     total = inv.sale_value(a["inventory"], item, qty, unit)
-    need(w["treasury"] >= total, "商行今日收购资金不足")
+    need(w["treasury"] - total >= balance.pricing.buying_stops_below, "商行资金紧张，暂停收购")
     batches = tx.take(aid, item, qty)
     tx.stock(item, qty)
     tx.transfer(None, aid, total)

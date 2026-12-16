@@ -14,7 +14,7 @@ from ..kernel.balance import balance
 from ..kernel.content import ACTIONS, ITEMS, PROJECTS, RECIPES
 from ..kernel.errors import RuleError, need
 from ..kernel.rand import Rand
-from ..kernel.rules import actions, book, hall
+from ..kernel.rules import actions, book, famine, hall
 from ..kernel.rules.common import bubble
 from ..kernel.rules.market import quote
 from ..kernel.tx import Tx
@@ -130,6 +130,14 @@ def npc_proposals(tx: Tx, rand: Rand) -> None:
         if p == "sociable" and project_done(w, "lantern_street") and \
                 clock.day(w["tick"]) - w["director"]["festival_day"] >= 6:
             ideas.append((a["id"], {"kind": "festival", "reason": "好久没热闹热闹了"}))
+        if famine.active(w) and p in ("generous", "diligent", "sociable"):
+            f = famine.famine(w)
+            if w["params"]["levy_pct"] > 0:
+                ideas.append((a["id"], {"kind": "param", "param": "levy_pct", "value": 0,
+                                        "reason": "饥荒当头，先免了维护金吧"}))
+            if f["relief_day"] is None and w["market"]["stock"].get("grain", 0) >= 2 and \
+                    not any(q["kind"] == "relief" for q in hall.open_proposals(w)):
+                ideas.append((a["id"], {"kind": "relief", "reason": "粮价飞涨，请公库开仓赈济"}))
     if not ideas:
         return
     aid, spec = rand.choice("proposal", ideas)

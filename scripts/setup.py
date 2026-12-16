@@ -16,9 +16,15 @@ if sys.version_info < (3, 12):
 if not Path(".venv").exists():
     venv.create(".venv", with_pip=True)
 env = os.environ.copy()
+if os.name == "nt" and not (ROOT / ".venv" / "bin" / "python.exe").exists():
+    # npm scripts call `.venv/bin/python`; on Windows the real interpreter
+    # lives in Scripts/, so drop a small copy for them.
+    import shutil
+    (ROOT / ".venv" / "bin").mkdir(exist_ok=True)
+    shutil.copyfile(ROOT / ".venv" / "Scripts" / "python.exe", ROOT / ".venv" / "bin" / "python.exe")
 if sys.platform == "darwin" and Path("/etc/ssl/cert.pem").exists():
     env.setdefault("PIP_CERT", "/etc/ssl/cert.pem")
-python = str(ROOT / ".venv" / ("Scripts" if os.name == "nt" else "bin") / "python")
+python = str(ROOT / ".venv" / ("Scripts" if os.name == "nt" else "bin") / ("python.exe" if os.name == "nt" else "python"))
 subprocess.run([python, "-m", "pip", "install", "-q", "-r", "backend/requirements.lock"], check=True, env=env)
 # A clean install also replaces packages left over from older versions of the frontend.
 subprocess.run(["npm", "ci", "--prefix", "frontend"], check=True)

@@ -16,9 +16,13 @@ NEWCOMER_COLORS = ["#7B8F6A", "#86705A", "#6F6A8A"]
 
 
 def new_agent(aid: str, name: str, *, kind: str, personality: str, x: int, z: int,
-              cash: int, color: str, job: str | None = None, bio: str = "") -> dict:
+              cash: int, color: str, job: str | None = None, bio: str = "",
+              birth_tick: int | None = None) -> dict:
     return {
         "id": aid,
+        "birth_tick": birth_tick if birth_tick is not None else 0,
+        "spouse": None,
+        "alive": True,
         "name": name,
         "kind": kind,  # player | npc
         "personality": personality,
@@ -81,8 +85,10 @@ def new_world(seed: int = 20261130) -> dict:
     agents: dict[str, dict] = {}
     for i, (uid, name) in enumerate(PLAYERS):
         x, z = _free_tile_near(plaza["x"] - 3 + i, plaza["z"] + 1)
+        age = 100 + (i * 47) % 180  # deterministic adult ages in days
         agents[uid] = new_agent(uid, name, kind="player", personality="balanced", x=x, z=z,
-                                cash=balance.economy.player_cash, color=PLAYER_COLORS[i])
+                                cash=balance.economy.player_cash, color=PLAYER_COLORS[i],
+                                birth_tick=-(age * balance.time.ticks_per_day))
         agents[uid]["inventory"]["bread"] = 3
     homes = {hid: {"owner": None, "level": 1} for hid in HOME_IDS}
     free_homes = list(HOME_IDS)
@@ -97,9 +103,11 @@ def new_world(seed: int = 20261130) -> dict:
             if group:
                 family_home[group] = hid
         door = BUILDINGS[hid]["door_tile"]
+        age = 120 + (i * 61) % 220  # npc-6 (i=5) lands near elder age for long runs
         agent = new_agent(spec["id"], spec["name"], kind="npc", personality=spec["personality"],
                           x=door[0], z=door[1], cash=balance.economy.npc_cash, color=NPC_COLORS[i],
-                          job=spec["job"], bio=spec["bio"])
+                          job=spec["job"], bio=spec["bio"],
+                          birth_tick=-(age * balance.time.ticks_per_day))
         agent["home"] = hid
         agent["family"] = {"group": group, "kin": KIN[group]} if group else None
         agent["activity"] = "在家门口晒太阳"
@@ -130,7 +138,7 @@ def new_world(seed: int = 20261130) -> dict:
             "tension": 20, "boredom": 30, "card": "peaceful", "card_text": "平静的一天",
             "bridge_closed_until": 0, "action_mods": {}, "mods_until": 0,
             "fire": None, "drought": False, "fog": False, "festival_day": 0,
-            "newcomers": 0, "flood": None,
+            "newcomers": 0, "flood": None, "climate_year": "normal",
         },
         "market_day": {"next_day": balance.governance.params["market_day_interval"][2], "active": False},
         "homes": homes,
@@ -235,7 +243,7 @@ def at_bedtime(w: dict, a: dict) -> bool:
 
 
 def residents(w: dict) -> list[dict]:
-    return [w["agents"][k] for k in sorted(w["agents"])]
+    return [w["agents"][k] for k in sorted(w["agents"]) if w["agents"][k].get("alive", True)]
 
 
 def relation(a: dict, other_id: str) -> int:

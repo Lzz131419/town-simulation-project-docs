@@ -95,6 +95,8 @@ def advance_market_day(tx: Tx, d: int) -> None:
 
 def agent_tick(tx: Tx, rand: Rand, aid: str, *, walk: bool = True) -> None:
     w = tx.state
+    if not w["agents"][aid].get("alive", True):
+        return
     body.tick_needs(tx, aid)
     a = w["agents"][aid]
     if a["sleeping"]:

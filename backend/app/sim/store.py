@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import sqlite3
 import time
 from dataclasses import dataclass
+from pathlib import Path
 
 from sqlalchemy import delete, func, or_, select
 
+from ..infra.config import ROOT, settings
 from ..infra.db import Session
 from ..infra.models import Command, EventRow, Lease, Snapshot
 from ..kernel import copy_world, new_world, replay
@@ -82,9 +85,18 @@ def tick_range() -> dict:
 
 
 def commit(batches: list[Batch], results: list[tuple[int, str, dict | None, str | None]],
-           snapshot: dict | None) -> int:
-    """Persist events, command outcomes and an optional snapshot in one transaction."""
+           snapshot: dict | None, require_owner: str | None = None) -> int:
+    """Persist events, command outcomes and an optional snapshot in one transaction.
+
+    With `require_owner`, the commit is refused unless the simulation lease is
+    still held by that owner, so two hosts can never interleave events from
+    divergent worlds into one log (single-writer guarantee).
+    """
     with Session() as db:
+        if require_owner is not None:
+            lease = db.get(Lease, 1)
+            if lease is None or lease.owner != require_owner:
+                raise RuntimeError("模拟进程租约已失效，提交被拒绝")
         last = db.scalar(select(func.max(EventRow.seq))) or 0
         seq_by_command: dict[int, int] = {}
         for batch in batches:
@@ -130,6 +142,55 @@ def prune_commands(older_than: float = 3600) -> None:
         db.commit()
 
 
+def archive_and_reset(seed: int, reset_cid: int | None = None,
+                       others: list[int] | None = None, require_owner: str | None = None) -> tuple[dict, int]:
+    """Archive the current database, clear the event log and seed a fresh world.
+
+    Returns (world, seq).  The fresh snapshot keeps a strictly increasing seq
+    (old head + 1) so live clients never see a backwards jump.  The reset
+    command row is marked applied and any other pending rows are rejected in
+    the same transaction, so no submitter is left waiting forever.
+    """
+    url = settings.database_url or ""
+    if url.startswith("sqlite:///"):
+        raw = url[len("sqlite:///"):]
+        src = Path(raw) if Path(raw).is_absolute() else ROOT / raw
+        if src.exists():
+            dest_dir = src.parent / "archive"
+            dest_dir.mkdir(parents=True, exist_ok=True)
+            stamp = time.strftime("%Y%m%d-%H%M%S")
+            dest = dest_dir / f"{src.stem}-{stamp}.db"
+            live = sqlite3.connect(src)
+            try:
+                live.backup(sqlite3.connect(dest))
+            finally:
+                live.close()
+    world = new_world(seed)
+    pending_ids = ([reset_cid] if reset_cid is not None else []) + (others or [])
+    with Session() as db:
+        if require_owner is not None:
+            lease = db.get(Lease, 1)
+            if lease is None or lease.owner != require_owner:
+                raise RuntimeError("模拟进程租约已失效，提交被拒绝")
+        last = db.scalar(select(func.max(EventRow.seq))) or 0
+        for cid in others or []:
+            row = db.get(Command, cid)
+            if row:
+                row.status, row.result, row.error = "rejected", None, "小镇已重新开档"
+        if reset_cid is not None:
+            row = db.get(Command, reset_cid)
+            if row:
+                row.status, row.result, row.error, row.seq = "applied", {"reset": True}, None, last + 1
+        # Prune history rows, but keep the rows being answered this transaction
+        # so their submitters can read the outcome.
+        db.execute(delete(Command).where(Command.status != "pending", Command.id.not_in(pending_ids)))
+        db.execute(delete(EventRow))
+        db.execute(delete(Snapshot))
+        db.add(Snapshot(seq=last + 1, tick=0, state=world))
+        db.commit()
+        return world, last + 1
+
+
 def events_after(seq: int, limit: int = 5000) -> list[dict]:
     with Session() as db:
         rows = db.scalars(select(EventRow).where(EventRow.seq > seq).order_by(EventRow.seq).limit(limit))
@@ -171,6 +232,45 @@ def feed(*, before: int | None = None, limit: int = 50, actor: str | None = None
                   if involving in _parties(row_to_event(r, with_ops=False))]
     rows = sorted(own + others, key=lambda r: -r.seq)[:limit]
     return [row_to_event(r, with_ops=False) for r in rows]
+
+
+CHRONICLE_TYPES = frozenset({
+    "famine.begin", "famine.shortage", "famine.crisis", "famine.recovery", "famine.end",
+    "famine.conflict", "famine.refugee", "famine.plague", "famine.relief",
+    "disaster.start", "disaster.peak", "disaster.recovery", "disaster.end",
+    "disaster.flood.loss", "disaster.plague.risk", "disaster.snow.cold", "disaster.locust.swarm",
+    "hall.closed", "project.completed", "festival", "festival.scheduled", "drought.end",
+    "season", "fire.repaired", "fast_forward.done",
+    "birth", "wedding", "death", "departure",
+})
+CHRONICLE_CARDS = frozenset({
+    "drought", "fire", "flood", "festival", "newcomer", "flood_chain", "plague", "snow", "locust",
+})
+
+
+def chronicle(limit: int = 400) -> list[dict]:
+    """The town chronicle: only events worth remembering, newest first.
+
+    Daily noise (work, sleep, chatter) is left to the ordinary feed; the
+    chronicle keeps disasters, famines, passed proposals, completed projects,
+    festivals, season turns and time skips.  Daily cards count only when they
+    are themselves notable (drought, fire, flood, festival, newcomer, chains).
+    """
+    with Session() as db:
+        q = (select(EventRow)
+             .where(EventRow.text != "", EventRow.type.in_(CHRONICLE_TYPES | {"card"}))
+             .order_by(EventRow.seq.desc()).limit(limit * 2))
+        rows = list(db.scalars(q))
+    out: list[dict] = []
+    for r in rows:
+        if r.type == "card" and (r.data or {}).get("card") not in CHRONICLE_CARDS:
+            continue
+        if r.type == "hall.closed" and "未通过" in (r.text or ""):
+            continue  # rejected proposals stay in the daily log
+        out.append(row_to_event(r, with_ops=False))
+        if len(out) >= limit:
+            break
+    return out
 
 
 def _parties(e: dict) -> set[str]:

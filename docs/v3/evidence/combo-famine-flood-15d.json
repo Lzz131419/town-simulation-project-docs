@@ -1,0 +1,156 @@
+{
+  "scenario": "饥荒+洪涝 15天综合演练 (seed 20261215)",
+  "famine_final": null,
+  "disaster_final": {
+    "kind": "plague",
+    "severity": 1,
+    "since": 1104,
+    "phase": "recovery",
+    "days_in_phase": 5,
+    "risk": 100,
+    "recovery_since": 1968
+  },
+  "treasury": 863,
+  "grain_stock": 168,
+  "grain_buy": 2,
+  "money_conserved": true,
+  "hunger_avg": 45.1,
+  "mood_avg": 67.6,
+  "timeline": [
+    {
+      "day": 1,
+      "type": "famine.begin",
+      "text": "久旱少雨，田里的庄稼开始发黄"
+    },
+    {
+      "day": 1,
+      "type": "disaster.flood.loss",
+      "text": "河水漫进仓库，商行有些货物泡了水"
+    },
+    {
+      "day": 2,
+      "type": "disaster.peak",
+      "text": "洪水冲上了街道，桥断了，货物泡了水"
+    },
+    {
+      "day": 2,
+      "type": "disaster.flood.loss",
+      "text": "河水漫进仓库，商行有些货物泡了水"
+    },
+    {
+      "day": 3,
+      "type": "hall.closed",
+      "text": "议案“把公共维护金调整为0%”通过（赞成6、反对0，投票率100%；公共维护金已调整为0%）"
+    },
+    {
+      "day": 3,
+      "type": "drought.end",
+      "text": "一场雨解了旱情，田里又绿了"
+    },
+    {
+      "day": 3,
+      "type": "famine.end",
+      "text": "一场雨解了旱情，饥荒结束。这场持续约2天的荒年考验了雾河镇的每一个人，如今12位居民继续生活"
+    },
+    {
+      "day": 3,
+      "type": "disaster.flood.loss",
+      "text": "河水漫进仓库，商行有些货物泡了水"
+    },
+    {
+      "day": 4,
+      "type": "disaster.flood.loss",
+      "text": "河水漫进仓库，商行有些货物泡了水"
+    },
+    {
+      "day": 4,
+      "type": "disaster.start",
+      "text": "蝗虫铺天盖地而来，田里的庄稼危在旦夕"
+    },
+    {
+      "day": 5,
+      "type": "hall.closed",
+      "text": "议案“把交易税调整为1%”通过（赞成4、反对1，投票率83%；交易税已调整为1%）"
+    },
+    {
+      "day": 5,
+      "type": "disaster.locust.swarm",
+      "text": "蝗虫又啃掉了一片庄稼"
+    },
+    {
+      "day": 6,
+      "type": "disaster.peak",
+      "text": "蝗虫过境，庄稼被啃得七零八落"
+    },
+    {
+      "day": 6,
+      "type": "disaster.locust.swarm",
+      "text": "蝗虫又啃掉了一片庄稼"
+    },
+    {
+      "day": 7,
+      "type": "hall.closed",
+      "text": "议案“从公库拨款170镇币修建修缮石桥”通过（赞成5、反对0，投票率83%；拨款170镇币已到位）"
+    },
+    {
+      "day": 7,
+      "type": "disaster.locust.swarm",
+      "text": "蝗虫又啃掉了一片庄稼"
+    },
+    {
+      "day": 8,
+      "type": "disaster.locust.swarm",
+      "text": "蝗虫又啃掉了一片庄稼"
+    },
+    {
+      "day": 8,
+      "type": "disaster.start",
+      "text": "镇子里有人病倒了，郎中说是时疫"
+    },
+    {
+      "day": 9,
+      "type": "hall.closed",
+      "text": "议案“从公库拨款180镇币修建乌篷码头”通过（赞成6、反对0，投票率100%；拨款180镇币已到位）"
+    },
+    {
+      "day": 10,
+      "type": "disaster.peak",
+      "text": "疫病在镇上传开了，不少人卧床不起"
+    },
+    {
+      "day": 11,
+      "type": "hall.closed",
+      "text": "议案“从公库拨款150镇币修建灯笼街”通过（赞成4、反对1，投票率83%；拨款150镇币已到位）"
+    },
+    {
+      "day": 11,
+      "type": "disaster.plague.risk",
+      "text": "时疫越来越凶，坊间人心惶惶"
+    },
+    {
+      "day": 12,
+      "type": "disaster.plague.risk",
+      "text": "时疫越来越凶，坊间人心惶惶"
+    },
+    {
+      "day": 13,
+      "type": "hall.closed",
+      "text": "议案“从公库拨款206镇币修建水乡戏台”通过（赞成5、反对1，投票率100%；拨款206镇币已到位）"
+    },
+    {
+      "day": 13,
+      "type": "disaster.plague.risk",
+      "text": "时疫越来越凶，坊间人心惶惶"
+    },
+    {
+      "day": 14,
+      "type": "disaster.recovery",
+      "text": "病人陆续好转，疫情平息了下去"
+    },
+    {
+      "day": 15,
+      "type": "hall.closed",
+      "text": "议案“从公库拨款44镇币修建水乡戏台”通过（赞成7、反对0，投票率100%；拨款44镇币已到位）"
+    }
+  ]
+}

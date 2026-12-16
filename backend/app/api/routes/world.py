@@ -84,6 +84,13 @@ async def events(before: int | None = None, limit: int = Query(40, ge=1, le=200)
     return {"events": rows}
 
 
+@router.get("/api/chronicle")
+async def chronicle(limit: int = Query(400, ge=10, le=2000), user: User = Depends(current_user)) -> dict:
+    """The town chronicle: notable events only (disasters, famines, passed
+    proposals, completed projects, festivals, season turns, time skips)."""
+    return {"events": await blocking(store.chronicle, limit)}
+
+
 @router.get("/api/history/range")
 async def history_range(user: User = Depends(current_user)) -> dict:
     return await blocking(store.tick_range)

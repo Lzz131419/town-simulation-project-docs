@@ -13,6 +13,8 @@ v3 把雾河镇重建为三维江南水乡，内核改为确定性事件日志�
 | [测试体系](testing.md) | 各测试套件的保证、黄金回放更新、规划评测 |
 | [续作验证与画面对照](continuation-verification.md) | 建模、性能、连续行走/路线与 30 分钟日长 |
 | [验证记录](verification.md) | 实际执行的检查结果 |
+| [部署与运行说明](deployment.md) | 运行模式、多 worker 限制、密码与 Windows 开发 |
+| [演化小步待办清单](backlog.md) | 本小步交付、分支与未完成事项 |
 | [ADR-004](../../adr/ADR-004-v3-event-log-and-3d-town.md) | 事件日志内核与三维场景的决策 |
 
 v2 文档保留在 [docs/v2](../v2/architecture.md)，作为历史对照。

@@ -3,7 +3,7 @@
     "ticks_per_day": 144,
     "minutes_per_tick": 10,
     "start_minute": 480,
-    "days_per_season": 4
+    "days_per_season": 30
   },
   "movement": {
     "tiles_per_tick": 4
@@ -70,7 +70,8 @@
     ],
     "reputation_discount_at": 50,
     "reputation_buy_multiplier": 0.95,
-    "healthy_treasury": 1500
+    "healthy_treasury": 1650,
+    "buying_stops_below": 300
   },
   "book": {
     "max_open_orders": 6,
@@ -159,6 +160,141 @@
     "tension_decay": 8,
     "boredom_gain": 10,
     "fog_end_hour": 3
+  },
+  "famine": {
+    "enabled": true,
+    "severity": 1,
+    "shortage_days": 3,
+    "crisis_days": 6,
+    "shortage_stock": 10,
+    "crisis_stock": 4,
+    "recover_stock": 12,
+    "recovery_days": 2,
+    "restart_cooldown_days": 2,
+    "hunger_extra": 1,
+    "food_pressure_items": [
+      "grain",
+      "bread"
+    ],
+    "food_buy_multiplier": 1.5,
+    "food_sell_multiplier": 1.2,
+    "yield_multipliers": {
+      "dry": 0.5,
+      "shortage": 0.35,
+      "crisis": 0.2,
+      "recovery": 0.6
+    },
+    "tension_per_day": 6,
+    "plague_gain_per_day": 15,
+    "plague_threshold": 60,
+    "relief_grain_per_person": 4,
+    "relief_hunger_relief": 10,
+    "relief_stock_cost": 40,
+    "severity_levels": {
+      "1": {},
+      "2": {
+        "shortage_days": 2,
+        "crisis_days": 4,
+        "hunger_extra": 2,
+        "tension_per_day": 9,
+        "plague_gain_per_day": 25,
+        "yield_multipliers": {
+          "dry": 0.35,
+          "shortage": 0.25,
+          "crisis": 0.15,
+          "recovery": 0.5
+        }
+      },
+      "3": {
+        "shortage_days": 1,
+        "crisis_days": 3,
+        "hunger_extra": 3,
+        "tension_per_day": 12,
+        "plague_gain_per_day": 35,
+        "yield_multipliers": {
+          "dry": 0.25,
+          "shortage": 0.15,
+          "crisis": 0.1,
+          "recovery": 0.4
+        }
+      }
+    }
+  },
+  "climate": {
+    "year": "normal",
+    "yield_multipliers": {
+      "normal": 1.0,
+      "good": 1.15,
+      "bad": 0.85
+    },
+    "disaster_weight_shift": {
+      "normal": 0,
+      "good": -2,
+      "bad": 3
+    }
+  },
+  "population": {
+    "enabled": true,
+    "max_residents": 50,
+    "marriage_relation": 85,
+    "marriage_chance": 0.02,
+    "birth_chance": 0.02,
+    "child_age_days": 30,
+    "adult_age_days": 60,
+    "elder_age_days": 300,
+    "elder_death_chance": 0.02,
+    "famine_death_chance": 0.1,
+    "plague_death_chance": 0.08,
+    "refugee_leave_chance": 0.15,
+    "newcomer_max": 10
+  },
+  "disaster": {
+    "enabled": true,
+    "severity": 1,
+    "templates": {
+      "flood_chain": {
+        "onset_days": 1,
+        "peak_days": 2,
+        "recovery_days": 2,
+        "market_loss_rate": 0.2,
+        "mood_drain": 4,
+        "bridge_days": 2
+      },
+      "plague": {
+        "onset_days": 1,
+        "peak_days": 3,
+        "recovery_days": 2,
+        "energy_drain": 6,
+        "mood_drain": 5,
+        "risk_gain_per_day": 20,
+        "risk_threshold": 60
+      },
+      "snow": {
+        "onset_days": 1,
+        "peak_days": 2,
+        "recovery_days": 1,
+        "yield_multiplier": 0.6,
+        "energy_extra": 2,
+        "mood_drain": 3
+      },
+      "locust": {
+        "onset_days": 1,
+        "peak_days": 2,
+        "recovery_days": 1,
+        "yield_multiplier": 0.15
+      }
+    },
+    "severity_days_shift": {
+      "1": 0,
+      "2": 1,
+      "3": 2
+    },
+    "weights": {
+      "flood_chain": 6,
+      "plague": 4,
+      "snow": 4,
+      "locust": 5
+    }
   },
   "flood": {
     "goal": 30,
