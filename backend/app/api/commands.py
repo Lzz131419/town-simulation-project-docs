@@ -17,7 +17,7 @@ PLAYER_COMMANDS = {
     "act", "cancel", "wake", "control", "plan", "contract", "book.post", "book.cancel",
     "propose", "vote", "twin.approve", "twin.reject", "twin.undo", "say", "fast_forward",
     "god.disaster", "god.drought", "god.climate", "god.weather", "god.newcomer",
-    "god.clear_disaster", "god.end_famine", "reset",
+    "god.clear_disaster", "god.end_famine", "reset", "team.plan", "autonomy",
 }
 
 
