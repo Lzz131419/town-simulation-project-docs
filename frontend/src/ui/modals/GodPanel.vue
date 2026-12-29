@@ -61,7 +61,7 @@
         </section>
         <section class="danger-zone">
           <h2>重新开档</h2>
-          <p class="faint small">旧档会自动归档到 .local/archive，历史不可撤销。</p>
+          <p class="faint small">将清空共享历史、日报与个人归档，不保留回退副本。</p>
           <button class="btn small danger" :disabled="busy" @click="reset">🌱 重新开档（全新小镇）</button>
         </section>
       </div>
@@ -111,7 +111,7 @@ async function send(body: Record<string, unknown>): Promise<void> {
 }
 
 async function reset(): Promise<void> {
-  if (!window.confirm("确定重新开档吗？当前小镇的全部历史会归档，无法撤销。")) return;
+  if (!window.confirm("确定重新开档吗？当前小镇的历史、日报与个人归档将被删除，无法撤销。")) return;
   busy.value = true;
   try {
     const ok = await store.command({ type: "reset" }, "小镇已重新开档");

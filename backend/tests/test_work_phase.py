@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from app.api.projection import public_agent
-from app.kernel import copy_world, replay
-from app.kernel import inventory as inv
-from app.kernel.rules.actions import work_ticks
-from app.kernel.world import BUILDINGS, owned_home
+from app.domain import copy_world, replay
+from app.domain import inventory as inv
+from app.domain.rules.actions import work_ticks
+from app.domain.world import BUILDINGS, owned_home
 
 
 def _arrive(sim, aid: str) -> None:

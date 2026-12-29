@@ -24,10 +24,10 @@ import os
 from dataclasses import dataclass, field
 from typing import Callable
 
-from app.ai.planner import SYSTEM, context_for
-from app.kernel import RuleError, copy_world, execute, new_world
-from app.kernel import inventory as inv
-from app.kernel.rules import actions
+from app.services.ai.planner import SYSTEM, context_for
+from app.domain import RuleError, copy_world, execute, new_world
+from app.domain import inventory as inv
+from app.domain.rules import actions
 
 PLAYER = "wangjue"
 
@@ -149,7 +149,7 @@ def score(scenario: Scenario, answer: dict, tokens: int = 0) -> dict:
 
 
 async def ask_real(scenario: Scenario) -> tuple[dict, int]:
-    from app.ai import provider
+    from app.services.ai import provider
 
     endpoint = provider.Endpoint(os.environ["TOWN_EVAL_BASE_URL"], os.environ["TOWN_EVAL_KEY"],
                                  os.environ["TOWN_EVAL_MODEL"])

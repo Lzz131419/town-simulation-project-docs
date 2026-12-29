@@ -1,0 +1,349 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2066" height="2185" viewBox="0 0 2066 2185" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">雾河镇 · 项目架构</title>
+  <desc id="desc">浏览器通过 HTTP 和 WebSocket 接入 FastAPI。PostgreSQL 记录请求和事件。消息分发器向 RabbitMQ 的两条队列投递编号。同一 Worker 分别消费业务命令与后台任务。Redis 缓存报表数据。</desc>
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <g id="groups">
+    <g id="web">
+      <rect x="68" y="300" width="1930" height="226" rx="0" ry="0" fill="none" stroke="#DDE3E9" stroke-width="1.25" />
+    </g>
+    <g id="broker">
+      <rect x="419" y="1052" width="1228" height="231" rx="0" ry="0" fill="none" stroke="#DDE3E9" stroke-width="1.25" />
+    </g>
+    <g id="worker-group">
+      <rect x="68" y="1433" width="1930" height="540" rx="0" ry="0" fill="none" stroke="#DDE3E9" stroke-width="1.25" />
+    </g>
+  </g>
+  <g id="connectors">
+    <g id="legend0">
+      <path d="M1565 83 L1640 83" stroke="#8E8F90" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1632 89 L1640 83 L1632 77" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="legend1">
+      <path d="M1565 130 L1640 130" stroke="#8E8F90" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3.3 4.7" />
+      <path d="M1632 136 L1640 130 L1632 124" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="report-cache">
+      <path d="M1853 496 L1853 664" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3.3 4.7" />
+      <path d="M1859 504 L1853 496 L1847 504" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1847 656 L1853 664 L1859 656" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="npc-model">
+      <path d="M780 1938 L780 1997 Q780 2009 792 2009 L908 2009 Q920 2009 920 2021 L920 2045" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3.3 4.7" />
+      <path d="M786 1946 L780 1938 L774 1946" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M914 2037 L920 2045 L926 2037" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="plan-model">
+      <path d="M1286 1938 L1286 1997 Q1286 2009 1274 2009 L1158 2009 Q1146 2009 1146 2021 L1146 2045" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3.3 4.7" />
+      <path d="M1292 1946 L1286 1938 L1280 1946" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1140 2037 L1146 2045 L1152 2037" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="paper-model">
+      <path d="M1755 1938 L1755 2092 Q1755 2104 1743 2104 L1335 2104" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3.3 4.7" />
+      <path d="M1761 1946 L1755 1938 L1749 1946" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1343 2098 L1335 2104 L1343 2110" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="http-request">
+      <path d="M829 176 L829 212 Q829 224 817 224 L311 224 Q299 224 299 236 L299 352" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M835 184 L829 176 L823 184" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M293 344 L299 352 L305 344" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="socket-push">
+      <path d="M1273 352 L1273 259 Q1273 247 1261 247 L1007 247 Q995 247 995 235 L995 176" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1267 344 L1273 352 L1279 344" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1001 184 L995 176 L989 184" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="report-read">
+      <path d="M1237 176 L1237 192 Q1237 204 1249 204 L1755 204 Q1767 204 1767 216 L1767 352" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1243 184 L1237 176 L1231 184" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1761 344 L1767 352 L1773 344" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="read-state">
+      <path d="M610 424 L502 424" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M510 418 L502 424 L510 430" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="publish-state">
+      <path d="M976 424 L1084 424" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1076 430 L1084 424 L1076 418" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="store-write">
+      <path d="M299 496 L299 585 Q299 597 311 597 L591 597 Q603 597 603 609 L603 669" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M305 504 L299 496 L293 504" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M597 661 L603 669 L609 661" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="stream">
+      <path d="M888 668 L888 596 Q888 584 876 584 L805 584 Q793 584 793 572 L793 496" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M799 504 L793 496 L787 504" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="report-db">
+      <path d="M1173 675 L1173 609 Q1173 597 1185 597 L1643 597 Q1655 597 1655 585 L1655 496" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1661 504 L1655 496 L1649 504" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="fetch">
+      <path d="M1033 920 L1033 1504" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1039 928 L1033 920 L1027 928" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1027 1496 L1033 1504 L1039 1496" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="push-commands">
+      <path d="M876 1510 L876 1254" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M882 1262 L876 1254 L870 1262" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="push-jobs">
+      <path d="M1190 1510 L1190 1254" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1196 1262 L1190 1254 L1184 1262" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="pull-command">
+      <path d="M548 1254 L548 1504" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M554 1262 L548 1254 L542 1262" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M542 1496 L548 1504 L554 1496" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="pull-task">
+      <path d="M1518 1254 L1518 1504" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1524 1262 L1518 1254 L1512 1262" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1512 1496 L1518 1504 L1524 1496" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="state-transaction">
+      <path d="M442 796 L318 796 Q306 796 306 808 L306 1504" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M434 802 L442 796 L434 790" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M300 1496 L306 1504 L312 1496" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="task-transaction">
+      <path d="M1226 912 L1226 977 Q1226 989 1238 989 L1768 989 Q1780 989 1780 1001 L1780 1504" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1232 920 L1226 912 L1220 920" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1774 1496 L1780 1504 L1786 1496" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="execute">
+      <path d="M280 1646 L280 1815" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M274 1807 L280 1815 L286 1807" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="automate">
+      <path d="M497 1646 L497 1720 Q497 1732 509 1732 L768 1732 Q780 1732 780 1744 L780 1815" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M774 1807 L780 1815 L786 1807" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="plan">
+      <path d="M1569 1646 L1569 1720 Q1569 1732 1557 1732 L1298 1732 Q1286 1732 1286 1744 L1286 1815" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1280 1807 L1286 1815 L1292 1807" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="issue">
+      <path d="M1790 1646 L1790 1815" stroke="#8E8F90" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M1784 1807 L1790 1815 L1796 1807" stroke="#8E8F90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
+  <g id="services">
+    <g id="browser">
+      <rect x="754" y="38" width="558" height="132" rx="22" ry="22" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.55" />
+      <text x="1033" y="78.575" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="25" font-weight="600" text-anchor="middle">浏览器 · Web 客户端</text>
+      <text x="1033" y="111.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">Vue 3  /  TypeScript  /  Three.js</text>
+      <text x="1033" y="144.86" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="20" font-weight="600" text-anchor="middle">三维小镇与移动端界面</text>
+    </g>
+    <g id="http">
+      <rect x="102" y="358" width="394" height="132" rx="22" ry="22" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.55" />
+      <text x="299" y="400.232" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="24" font-weight="600" text-anchor="middle">HTTP 接口 · FastAPI</text>
+      <text x="299" y="431.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">会话认证与请求去重</text>
+      <text x="299" y="463.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">提交业务命令与后台任务</text>
+    </g>
+    <g id="read-model">
+      <rect x="610" y="358" width="366" height="132" rx="22" ry="22" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.55" />
+      <text x="793" y="400.232" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="24" font-weight="600" text-anchor="middle">内存读模型</text>
+      <text x="793" y="431.546" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="22" font-weight="600" text-anchor="middle">WorldReadModel</text>
+      <text x="793" y="463.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">按事件序号更新状态副本</text>
+    </g>
+    <g id="socket">
+      <rect x="1090" y="358" width="366" height="132" rx="22" ry="22" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.55" />
+      <text x="1273" y="399.889" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="23" font-weight="600" text-anchor="middle">实时推送 · WebSocketHub</text>
+      <text x="1273" y="431.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">按用户筛选可见数据</text>
+      <text x="1273" y="463.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">初始状态与增量更新</text>
+    </g>
+    <g id="report">
+      <rect x="1570" y="358" width="394" height="132" rx="22" ry="22" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.55" />
+      <text x="1767" y="400.232" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="24" font-weight="600" text-anchor="middle">报表查询</text>
+      <text x="1767" y="431.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">GET  /api/report</text>
+      <text x="1767" y="463.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">汇总历史与当前业务数据</text>
+    </g>
+    <g id="pg">
+      <path d="M 448.0 698 A 440.0 30 0 0 1 1328.0 698 V 886 A 440.0 30 0 0 1 448.0 886 Z" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.6" />
+      <path d="M 448.0 698 A 440.0 30 0 0 0 1328.0 698" fill="none" stroke="#CEDBE5" stroke-width="1.6" />
+      <text x="888" y="756.661" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="27" font-weight="600" text-anchor="middle">PostgreSQL 16 · postgres</text>
+      <text x="888" y="788.603" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">用户、会话、信件与归档</text>
+      <text x="888" y="822.603" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">业务命令与后台任务 · command_inbox / jobs</text>
+      <text x="888" y="856.603" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">事件日志与状态快照 · events / snapshots</text>
+      <text x="888" y="890.603" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">写入租约 · sim_lease</text>
+    </g>
+    <g id="redis">
+      <path d="M 1544.0 693 A 227.0 25 0 0 1 1998.0 693 V 891 A 227.0 25 0 0 1 1544.0 891 Z" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.6" />
+      <path d="M 1544.0 693 A 227.0 25 0 0 0 1998.0 693" fill="none" stroke="#CEDBE5" stroke-width="1.6" />
+      <text x="1771" y="767.918" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="26" font-weight="600" text-anchor="middle">Redis 7.2 · redis</text>
+      <text x="1771" y="801.546" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="22" font-weight="600" text-anchor="middle">公共报表缓存</text>
+      <text x="1771" y="836.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">按快照序号区分版本</text>
+      <text x="1771" y="871.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">过期时间 300 秒</text>
+    </g>
+    <g id="commands">
+      <rect x="469" y="1130" width="474" height="118" rx="22" ry="22" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.55" />
+      <text x="706" y="1179.732" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="24" font-weight="600" text-anchor="middle">业务命令队列</text>
+      <text x="706" y="1214.389" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="23" font-weight="600" text-anchor="middle">town.commands</text>
+    </g>
+    <g id="tasks">
+      <rect x="1123" y="1130" width="474" height="118" rx="22" ry="22" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.55" />
+      <text x="1360" y="1179.732" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="24" font-weight="600" text-anchor="middle">后台任务队列</text>
+      <text x="1360" y="1214.389" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="23" font-weight="600" text-anchor="middle">town.jobs</text>
+    </g>
+    <g id="publish">
+      <rect x="778" y="1510" width="510" height="136" rx="22" ry="22" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.55" />
+      <text x="1033" y="1552.232" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="24" font-weight="600" text-anchor="middle">消息发布器 · outbox_publisher</text>
+      <text x="1033" y="1585.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">按提交通知读取待办</text>
+      <text x="1033" y="1619.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">发布确认与超时重投</text>
+    </g>
+    <g id="command-consumer">
+      <rect x="106" y="1510" width="508" height="136" rx="22" ry="22" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.55" />
+      <text x="360" y="1552.232" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="24" font-weight="600" text-anchor="middle">命令消费者 · command_worker</text>
+      <text x="360" y="1585.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">按编号串行处理共享业务</text>
+      <text x="360" y="1619.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">事务提交后确认消息</text>
+    </g>
+    <g id="job-consumer">
+      <rect x="1452" y="1510" width="508" height="136" rx="22" ry="22" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.55" />
+      <text x="1706" y="1552.232" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="24" font-weight="600" text-anchor="middle">任务消费者 · task_worker</text>
+      <text x="1706" y="1585.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">处理 AI 规划和日报生成</text>
+      <text x="1706" y="1619.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">持久化结果后确认消息</text>
+    </g>
+    <g id="domain">
+      <rect x="107" y="1821" width="408" height="111" rx="22" ry="22" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.55" />
+      <text x="311" y="1866.889" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="23" font-weight="600" text-anchor="middle">业务规则 · domain</text>
+      <text x="311" y="1900.86" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="20" font-weight="600" text-anchor="middle">订单撮合 · 资产结算 · 校验</text>
+    </g>
+    <g id="decision">
+      <rect x="576" y="1821" width="408" height="111" rx="22" ry="22" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.55" />
+      <text x="780" y="1866.889" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="23" font-weight="600" text-anchor="middle">自动决策 · decisions</text>
+      <text x="780" y="1900.86" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="20" font-weight="600" text-anchor="middle">居民作息与离线托管</text>
+    </g>
+    <g id="planner">
+      <rect x="1082" y="1821" width="408" height="111" rx="22" ry="22" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.55" />
+      <text x="1286" y="1866.889" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="23" font-weight="600" text-anchor="middle">个人规划 · LangGraph</text>
+      <text x="1286" y="1900.86" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="20" font-weight="600" text-anchor="middle">校验计划 · 提交业务命令</text>
+    </g>
+    <g id="paper">
+      <rect x="1551" y="1821" width="408" height="111" rx="22" ry="22" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.55" />
+      <text x="1755" y="1866.889" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="23" font-weight="600" text-anchor="middle">日报服务</text>
+      <text x="1755" y="1900.86" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="20" font-weight="600" text-anchor="middle">汇总事件 · 编排日报</text>
+    </g>
+    <g id="models">
+      <rect x="737" y="2051" width="592" height="107" rx="22" ry="22" fill="#E5F3FF" stroke="#CEDBE5" stroke-width="1.55" />
+      <text x="1033" y="2095.575" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="25" font-weight="600" text-anchor="middle">外部大模型服务 · 可选</text>
+      <text x="1033" y="2129.203" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="600" text-anchor="middle">HTTPS · Chat Completions</text>
+    </g>
+  </g>
+  <g id="connector-labels">
+    <g id="heading">
+      <text x="70" y="93.034" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="38" font-weight="600" text-anchor="start">雾河镇 · 项目架构</text>
+    </g>
+    <g id="heading-sub">
+      <text x="71" y="137.203" fill="#262D35" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="21" font-weight="500" text-anchor="start">Docker Compose    /    5 个服务 · 4 个运行镜像</text>
+    </g>
+    <g id="lg-a">
+      <text x="1668" y="89.517" fill="#262D35" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="19" font-weight="500" text-anchor="start">业务请求、消息与数据</text>
+    </g>
+    <g id="lg-b">
+      <text x="1668" y="136.517" fill="#262D35" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="19" font-weight="500" text-anchor="start">缓存与可选模型调用</text>
+    </g>
+    <g id="web-title">
+      <text x="183" y="336.546" fill="#262D35" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="22" font-weight="500" text-anchor="middle">接口服务 · api</text>
+    </g>
+    <g id="broker-title">
+      <text x="644" y="1095.889" fill="#262D35" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="23" font-weight="500" text-anchor="middle">RabbitMQ 4 · rabbitmq</text>
+    </g>
+    <g id="worker-group-title">
+      <text x="184" y="1477.546" fill="#262D35" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="22" font-weight="500" text-anchor="middle">后台服务 · worker</text>
+    </g>
+    <g id="http-request-caption">
+      <rect x="442" y="205.5" width="230" height="37" rx="18.5" ry="18.5" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="557" y="230.517" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="19" font-weight="600" text-anchor="middle">HTTP · 127.0.0.1:8080</text>
+    </g>
+    <g id="socket-push-caption">
+      <rect x="1030" y="229" width="208" height="36" rx="18" ry="18" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="1134" y="253.174" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="18" font-weight="600" text-anchor="middle">WebSocket  /api/ws</text>
+    </g>
+    <g id="report-read-caption">
+      <rect x="1425.5" y="185.5" width="179" height="37" rx="18.5" ry="18.5" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="1515" y="210.517" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="19" font-weight="600" text-anchor="middle">HTTP · 业务报表</text>
+    </g>
+    <g id="read-state-caption">
+      <rect x="520.5" y="406.5" width="65" height="35" rx="17.5" ry="17.5" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="553" y="429.831" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="17" font-weight="600" text-anchor="middle">查询</text>
+    </g>
+    <g id="publish-state-caption">
+      <rect x="1000.5" y="406.5" width="65" height="35" rx="17.5" ry="17.5" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="1033" y="429.831" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="17" font-weight="600" text-anchor="middle">投影</text>
+    </g>
+    <g id="store-write-caption">
+      <rect x="355.5" y="578.5" width="205" height="37" rx="18.5" ry="18.5" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="458" y="603.517" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="19" font-weight="600" text-anchor="middle">保存请求 · 查询结果</text>
+    </g>
+    <g id="stream-caption">
+      <rect x="767.5" y="565.5" width="145" height="37" rx="18.5" ry="18.5" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="840" y="590.517" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="19" font-weight="600" text-anchor="middle">按序读取事件</text>
+    </g>
+    <g id="report-db-caption">
+      <rect x="1288.5" y="578.5" width="243" height="37" rx="18.5" ry="18.5" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="1410" y="603.517" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="19" font-weight="600" text-anchor="middle">读取快照 · 未命中时回源</text>
+    </g>
+    <g id="report-cache-caption">
+      <rect x="1783.5" y="569" width="139" height="36" rx="18" ry="18" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="1853" y="593.174" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="18" font-weight="600" text-anchor="middle">读写历史统计</text>
+    </g>
+    <g id="fetch-caption">
+      <rect x="911.5" y="981.5" width="243" height="37" rx="18.5" ry="18.5" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="1033" y="1006.517" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="19" font-weight="600" text-anchor="middle">扫描待办 · 更新投递状态</text>
+    </g>
+    <g id="push-commands-caption">
+      <rect x="806.5" y="1350" width="139" height="36" rx="18" ry="18" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="876" y="1374.174" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="18" font-weight="600" text-anchor="middle">投递命令编号</text>
+    </g>
+    <g id="push-jobs-caption">
+      <rect x="1120.5" y="1350" width="139" height="36" rx="18" ry="18" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="1190" y="1374.174" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="18" font-weight="600" text-anchor="middle">投递任务编号</text>
+    </g>
+    <g id="pull-command-caption">
+      <rect x="463" y="1349.5" width="170" height="37" rx="18.5" ry="18.5" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="548" y="1374.517" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="19" font-weight="600" text-anchor="middle">消费命令 · ACK</text>
+    </g>
+    <g id="pull-task-caption">
+      <rect x="1433" y="1349.5" width="170" height="37" rx="18.5" ry="18.5" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="1518" y="1374.517" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="19" font-weight="600" text-anchor="middle">消费任务 · ACK</text>
+    </g>
+    <g id="state-transaction-caption">
+      <rect x="194" y="1169.5" width="224" height="37" rx="18.5" ry="18.5" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="306" y="1194.517" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="19" font-weight="600" text-anchor="middle">读命令 · 写事件与快照</text>
+    </g>
+    <g id="task-transaction-caption">
+      <rect x="1655" y="1170" width="250" height="36" rx="18" ry="18" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="1780" y="1194.174" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="18" font-weight="600" text-anchor="middle">取任务 · 写结果与计划命令</text>
+    </g>
+    <g id="execute-caption">
+      <rect x="183.5" y="1714" width="193" height="36" rx="18" ry="18" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="280" y="1738.174" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="18" font-weight="600" text-anchor="middle">执行命令与定时任务</text>
+    </g>
+    <g id="automate-caption">
+      <rect x="565.5" y="1714" width="139" height="36" rx="18" ry="18" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="635" y="1738.174" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="18" font-weight="600" text-anchor="middle">触发自动决策</text>
+    </g>
+    <g id="plan-caption">
+      <rect x="1357.5" y="1714" width="139" height="36" rx="18" ry="18" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="1427" y="1738.174" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="18" font-weight="600" text-anchor="middle">生成候选计划</text>
+    </g>
+    <g id="issue-caption">
+      <rect x="1720.5" y="1714" width="139" height="36" rx="18" ry="18" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="1790" y="1738.174" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="18" font-weight="600" text-anchor="middle">生成当期日报</text>
+    </g>
+    <g id="npc-model-caption">
+      <rect x="800.5" y="1991.5" width="99" height="35" rx="17.5" ry="17.5" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="850" y="2014.831" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="17" font-weight="600" text-anchor="middle">居民决策</text>
+    </g>
+    <g id="plan-model-caption">
+      <rect x="1166.5" y="1991.5" width="99" height="35" rx="17.5" ry="17.5" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="1216" y="2014.831" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="17" font-weight="600" text-anchor="middle">个人规划</text>
+    </g>
+    <g id="paper-model-caption">
+      <rect x="1490.5" y="2086" width="103" height="36" rx="18" ry="18" fill="#F5FAFF" stroke="#C7DBEE" stroke-width="1.35" />
+      <text x="1542" y="2110.174" fill="#004F99" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif" font-size="18" font-weight="600" text-anchor="middle">日报润色</text>
+    </g>
+  </g>
+</svg>

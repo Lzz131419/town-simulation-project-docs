@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from app.kernel import RuleError, copy_world, replay
-from app.kernel import inventory as inv
-from app.kernel.rand import Rand
-from app.kernel.rules import director, hall, society
-from app.kernel.tx import Tx
-from app.kernel.world import money
+from app.domain import RuleError, copy_world, replay
+from app.domain import inventory as inv
+from app.domain.rand import Rand
+from app.domain.rules import director, hall, society
+from app.domain.tx import Tx
+from app.domain.world import money
 
 
 def give(sim, aid, item, n):
@@ -145,7 +145,7 @@ def test_gossip_spreads_opinions(sim):
     w = sim.world
     tx = Tx(w)
     society.remember = society.remember  # keep import used
-    from app.kernel.rules.common import remember
+    from app.domain.rules.common import remember
     remember(tx, "npc-5", "收到许宁送的面包", topic="gift", about=["npc-4"], importance=3)
     before = w["agents"]["npc-1"]["relations"].get("npc-4", 30)
     line = society.small_talk(tx, "npc-1", "npc-5")

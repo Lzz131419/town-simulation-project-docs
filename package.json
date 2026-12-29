@@ -7,9 +7,12 @@
     "node": ">=22"
   },
   "scripts": {
-    "setup": "python3 scripts/setup.py",
-    "start": "python3 scripts/dev.py",
-    "start:split": "python3 scripts/dev.py --split",
+    "start": "docker compose up -d --build --wait --wait-timeout 180",
+    "stop": "docker compose down",
+    "status": "docker compose ps -a",
+    "logs": "docker compose logs -f --tail=80",
+    "setup": "docker compose build",
+    "test:docker": "python3 scripts/verify_docker.py",
     "build": "npm --prefix frontend run build",
     "test": "cd backend && ../.venv/bin/python -m pytest tests -q",
     "test:coverage": "cd backend && ../.venv/bin/python -m pytest tests -q --cov=app --cov=evals --cov-report=term-missing --cov-report=xml:../.local/backend-coverage.xml --cov-fail-under=85",

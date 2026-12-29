@@ -1,111 +1,42 @@
-# v3 系统架构
+# 雾河镇后端架构
 
-日期：2026-11-30。依据：[ADR-004](../../adr/ADR-004-v3-event-log-and-3d-town.md)。适用目录：`backend/`、`frontend/`、`shared/`、`scripts/`。
+项目采用模块化单体架构。Docker Compose 将同一份后端代码启动为两个独立进程，一个接收请求，另一个负责消费与调度。三个基础服务分别负责持久化、消息传递和报表缓存。
 
-## 摘要
+[高清 PNG](architecture/雾河镇项目架构图.png) · [矢量 SVG](architecture/雾河镇项目架构图.svg) · [可编辑 Draw.io](architecture/雾河镇项目架构图.drawio)
 
-服务端仍拥有唯一世界事实。v3 的变化在于“事实”的形态：不再是一份被反复改写的 JSON，而是一条只追加的事件日志加上由它折叠出的状态。模拟宿主是唯一写者；API 只投递命令、读取投影；浏览器把状态渲染成三维水乡并提供游戏化界面。
+![雾河镇项目架构图](architecture/雾河镇项目架构图.png)
 
-```mermaid
-flowchart LR
-  subgraph Browser
-    HUD[Vue HUD 与面板] --> Store[状态仓库]
-    Store --> WS[WebSocket 客户端]
-    Store --> World3D[Three.js 水乡场景]
-  end
-  WS <--> API[FastAPI 路由]
-  API -- 写命令 --> Inbox[(command_inbox)]
-  Inbox --> Sim[SimHost 模拟宿主]
-  Sim --> Kernel[确定性内核 decide/evolve]
-  Sim -- 追加 --> Log[(events + snapshots)]
-  Log --> Proj[投影：价格、日报、摘要]
-  API -- 读 --> Log
-  API -- 读 --> Proj
-  API --> AI[LangGraph 规划 / 日报]
-  AI --> Provider[OpenAI 兼容 HTTPS 接口]
-  AI -- 动作调用 --> Inbox
-```
+## 一笔订单的处理过程
 
-## 目录
+1. **接口接收。** 浏览器向 `POST /api/command` 提交操作。FastAPI 认证后将用户身份绑定到命令。[命令服务](../../backend/app/services/command_service.py)负责提交和等待结果。
+2. **请求去重。** [持久化提交](../../backend/app/infra/delivery.py)将命令和待投递状态写入 PostgreSQL。用户与请求编号在各自表中唯一。请求重试时传相同的 `Idempotency-Key` 可复用结果。相同编号对应不同内容返回 409。主动再次下单需使用新编号，旧客户端不传编号时每次都独立提交。
+3. **消息发布。** 数据库事务提交后发出通知。[消息发布器](../../backend/app/workers/outbox_publisher.py)读取待办并将编号交给 RabbitMQ，等待发布确认。正常情况下使用通知唤醒，以两秒一次的补查应对丢失的通知。数据库保留投递状态，长时间待处理的记录可以重投。
+4. **串行消费。** [命令消费者](../../backend/app/workers/command_worker.py)在单个写入租约下按命令编号处理共享数据。它在副本上执行[领域规则](../../backend/app/domain/engine.py)，核对库存和资金。成功挂出的订单可以尚未成交。定时结算与命令执行共用同一把进程内锁。
+5. **事务提交。** [事件仓库](../../backend/app/repositories/event_store.py)在提交时复核租约，把命令结果、事件、必要的快照和快进余量写进同一事务。消费者完成处理后确认消息。收到已完成的编号时跳过，防止重复扣款。
+6. **查询与推送。** [查询模型](../../backend/app/api/realtime_service.py)按序号应用已提交事件，维护供实时读取的小镇状态。数据经过[可见性筛选](../../backend/app/api/projection.py)后通过 WebSocket 推送。HTTP 返回命令结果，WebSocket 推送状态，两者到达顺序可以不同。
 
-```text
-backend/app/
-  kernel/        纯规则：内容表、状态、事件、PCG32、时钟、decide/evolve、不变量
-    systems/     需求、生产、市场、订单簿、住宅睡眠、家庭、天气季节、导演、议事、成长、社交
-  minds/         反射层效用 AI、习惯作息、深思决策点、记忆与流言、分身风格与委托契约
-  sim/           SimHost 主循环、事件仓库、快照、回放、命令收件箱
-  api/           认证、世界、市场、订单、议事、消息、分身、归档、历史、实时
-  ai/            OpenAI 兼容接口适配、LangGraph 规划图、日报写作、提示词
-  infra/         配置、数据库、ORM 模型、加密、遥测、迁移
-  protocol.py    线上消息模型（生成 TypeScript 类型的唯一来源）
-backend/migrations/  Alembic
-backend/tests/       单元、性质、黄金回放、接口、模型评测
-shared/world-map.json  地形、河道、桥、建筑、地点、街区（由 scripts/gen_map.py 生成）
-frontend/src/
-  world3d/       渲染器、相机、地形、水面、建筑、植被、人物、光照、天气、拾取、回放
-  ui/            HUD、面板、对话框、日报、时间轴
-  state/         仓库、协议客户端、生成的类型
-  audio/         程序化环境声
-```
+用户资料、会话、信件等普通业务由接口直接读写相应表。接口超时并不取消已入库的命令，使用原请求编号重试，或凭响应中的命令编号查询 `GET /api/commands/{cid}`。
 
-## 内核
+## 一个 Worker，两个消费者
 
-**状态**是可 JSON 序列化的字典，含 `tick`、`rng`、`weather`、`season`、`agents`、`market`、`book`（订单簿）、`projects`、`proposals`、`params`（可议参数）、`treasury`、`director` 等。
+| 进程内模块 | 输入 | 输出 |
+| --- | --- | --- |
+| 消息发布器 `outbox_publisher` | PostgreSQL 中的命令与任务记录 | 向两条队列投递编号，写回发布状态 |
+| 命令消费者 `command_worker` | `town.commands` 和内部时钟 | 单写者处理交易、居民行为、移动和周期结算 |
+| [任务消费者](../../backend/app/workers/task_worker.py) `task_worker` | `town.jobs` | 个人 AI 规划、模型连接测试及每日新闻 |
 
-**命令**分两类：玩家/分身发起的动作命令（如 `act`、`post_order`、`vote`），以及 `tick`。`decide` 在工作副本上运行，每产出一条事件立即 `evolve`，后续规则看到的是最新状态；任何校验失败都抛出 `RuleError`，整条命令的事件全部丢弃。
+[Worker 启动入口](../../backend/app/workers/__main__.py)在同一进程启动这三个模块。它们复用一条 AMQP 连接，每条队列有自己的通道，预取数量为 1。消息体只传编号。处理完成或后续命令持久化后才确认消息。队列与数据库之间允许重复投递。按任务状态和编号去重，避免把传输层描述为严格的仅一次投递。
 
-**事件**有统一外壳：`seq`、`tick`、`type`、`actor`、`data`、`text`（中文叙述，供日志与日报使用）。`evolve` 只依赖事件本身与状态，不抽随机数。
+个人规划由 [LangGraph](../../backend/app/services/ai/planner.py) 编排。任务消费者校验模型返回内容，合规计划转为普通命令。最终写入时再次确认在线状态与原计划，避免覆盖用户后来修改的计划。未配置模型时，居民仍按[决策规则](../../backend/app/services/decisions/__init__.py)生活，日报使用模板。两个消费者共享一个进程，重启时会一起恢复。
 
-**确定性**：随机数来自状态内的 PCG32；同一命令序列得到同一事件序列。时间只来自 `tick`。集合遍历一律排序。
+## 持久化与缓存
 
-**不变量**（每条命令后检查）：资金守恒（国库 + 居民现金 + 托管资金 = 总量）；库存与现金非负；精力、饥饿在 0–100；睡着的居民不执行动作；同一订单只结算一次。
-
-## 时间
-
-一天仍为 144 tick，每 tick 为游戏内 10 分钟；默认 `TOWN_DAY_MINUTES=30`，换算为每 12.5 秒一个 tick（现实一分钟约为游戏 48 分钟）。可统一设为 20 / 30 / 45；旧的显式 `TOWN_TICK_SECONDS` 覆盖值仍兼容，但通常应移除。tick 0 是第 1 天 08:00，首个午夜还有 20 分钟，不是完整一天。每季 4 天，停服时不补算。
-
-移动由同一个 SimHost 每 `TOWN_STRIDE_SECONDS=0.5` 秒发出内部 `stride` 命令，一次一格，写入相同事件日志。生产、需求、睡眠、天气和每日事件仍由 tick 驱动；到达目的地后的前往/回家/睡下立即完成；其他行动在到达的那一步就开始干活阶段（任务上记 `work_from`/`stay_until`，到期的 tick 才结算），开始前用一次“预演结算”（`actions.rehearse`，在 `tx.attempt` 中执行后整体回滚）检查能否成功。宿主发出 `tick(walk=False)` 防止重复走路；直接内核 tick 保留历史行为以兼容旧脚本。没有新增存档字段或数据库迁移。
-
-命令收件箱仍每不超过 250 毫秒检查，内嵌模式可即时唤醒。心跳、会话、请求超时和模型限制仍用现实秒。所有客户端从 `/api/catalog.time` 读取同一速度，`hello` 和 `frame.clock` 的 `tick_progress` 用于太阳与时钟插值；API 进程重启后的相位在首次收到 tick 时重新对齐，最大一个 tick 内校准。回看历史时不外推时间。
-
-## 进程与持久化
-
-| 表 | 内容 |
+| 组件 | 职责 |
 | --- | --- |
-| `events` | 全部事件，按 `seq` 递增；索引 `tick`、`actor`、`type` |
-| `snapshots` | 每日黎明一份完整状态，供启动和回放 |
-| `command_inbox` | 待处理命令、状态（pending/applied/rejected）、结果 |
-| `users` / `sessions` | 账号与登录会话 |
-| `model_configs` / `model_calls` | 每人加密的模型连接与调用记录 |
-| `messages` | 私信 |
-| `newspapers` | 每日日报 |
-| `archives` | 个人归档（只恢复本人计划、契约与习惯） |
-| `departures` | 离开检查点，供“离开期间”摘要 |
+| PostgreSQL | 命令、任务、事件、快照、账号及会话的持久化存储。写入租约沿用 `sim_lease` 表名，以便直接复用已有数据 |
+| 内存读模型 `WorldReadModel` | 启动时从快照和事件恢复，用于当前状态查询与推送。每次数据库通知后追赶新事件 |
+| [Redis 报表缓存](../../backend/app/infra/report_cache.py) | 只缓存最近 30 个快照聚合的公共报表历史，按快照序号区分版本，300 秒到期。未命中或服务中断时查询主库 |
 
-SimHost 循环：取出收件箱中的命令 → 逐条 `decide` → 到点时执行 `tick` → 在一个数据库事务中写入事件、更新命令结果、按需写快照 → 发布新的 `seq`。API 端的广播器追踪 `events.seq`，把新事件和变化后的公开状态推送给连接。内嵌模式与独立模式（`python -m app.sim`）共用同一实现。
+角色路径由 [A* 寻路](../../backend/app/domain/grid.py) 按当次起点、终点及桥梁开放状态计算。业务资产与交易结果由命令消费者统一结算。快进期间每份快照都按照对应时间步的最后一条事件编号保存，重启后只需回放快照之后的事件。
 
-## 实时协议
-
-1. 连接后服务器发送 `hello`：完整公开状态 + 本人私有状态 + 当前 `seq`。
-2. 之后每个提交批次发送 `frame`：`seq`、`tick`、居民紧凑状态（位置、朝向、活动、气泡）、本批事件、发生变化的状态分区（市场、订单簿、项目、议案等）。
-3. 客户端发现 `seq` 不连续时请求重同步。
-4. 心跳每 5 秒一次，20 秒无心跳视为离线，触发分身接管。
-
-## AI
-
-- 连接方式保持 v2：玩家填写 HTTPS 基础地址、API Key、模型名；请求 `基础地址/chat/completions`，Bearer 认证；只允许公网地址，限制响应大小与超时。Key 用 Fernet 加密存储。
-- 规划图（LangGraph）：上下文 → 模型 → 动作校验 → 写入计划。模型输出 JSON：`{"summary": "...", "calls": [{"tool": "act", "args": {...}}]}`，每个调用都按内核命令模式校验。
-- 预算：每人每日调用次数和 token 上限；同一用户同时最多一个请求。
-- 日报与系统居民深思使用可选的“小镇模型”（服务器环境变量配置）；未配置时使用模板生成，功能不缺失。
-- 玩家离线后不发起任何以其名义的模型请求。
-
-## 前端
-
-- 状态仓库只应用通过协议校验的消息；三维场景只读仓库，不计算奖励或扣款。
-- 居民位置在两次 stride 间沿服务端路径插值；动作动画与镜头每帧更新，不受世界日长影响。
-- 历史回放：时间轴拖动时从服务器取 `/api/history/state?tick=`（快照 + 回放），场景切换为水墨回放色调，退出后恢复实时。
-
-## 运行约束
-
-- SimHost 必须唯一；API worker 可多个。启动时用数据库租约防止两个 SimHost 同时写。
-- SQLite 为默认本地存储；PostgreSQL 通过 `TOWN_DATABASE_URL` 切换，Compose 配方未在本环境实际运行。
+[运行手册](deployment.md) · [Docker 集成验证](docker-verification.md)

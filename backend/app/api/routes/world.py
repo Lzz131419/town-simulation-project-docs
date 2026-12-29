@@ -2,32 +2,33 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, Header, HTTPException, Query, Response
 from fastapi.responses import FileResponse
 
+from ...infra import report_cache
 from ...infra.aio import blocking
 from ...infra.config import settings
 from ...infra.models import User
 from ...infra.security import current_user
-from ...kernel import clock
-from ...kernel.balance import balance
-from ...kernel.content import (
+from ...domain import clock
+from ...domain.balance import balance
+from ...domain.content import (
     ACTIONS, BADGES, DELIVERY_DAILY_LIMIT, ITEMS, NPCS, PERSONALITIES, PLACES, PROJECTS, REQUESTS, ROOT,
 )
-from ...kernel.rules.hall import PARAM_NAMES, PARAM_UNITS
-from ...minds.habits import FOCUS_NAMES
+from ...domain.rules.hall import PARAM_NAMES, PARAM_UNITS
+from ...services.decisions.habits import FOCUS_NAMES
 from ...runtime import rt
-from ...sim import store
-from .. import commands
+from ...repositories import event_store
+from ...services import command_service
 from ..projection import private_agent, public_world
 
 router = APIRouter(tags=["world"])
 
 
 def _world() -> dict:
-    if rt.mirror is None or rt.mirror.world is None:
+    if rt.read_model is None or rt.read_model.world is None:
         raise HTTPException(503, "小镇正在启动")
-    return rt.mirror.world
+    return rt.read_model.world
 
 
 @router.get("/api/catalog")
@@ -66,20 +67,30 @@ async def world(user: User = Depends(current_user)) -> dict:
     w = _world()
     me = w["agents"].get(user.id)
     out = public_world(w)
-    out["tick_progress"] = rt.mirror.tick_progress()
-    return {"seq": rt.mirror.seq, "world": out, "me": private_agent(w, me) if me else None}
+    out["tick_progress"] = rt.read_model.tick_progress()
+    return {"seq": rt.read_model.seq, "world": out, "me": private_agent(w, me) if me else None}
 
 
 @router.post("/api/command")
-async def command(body: dict = Body(...), user: User = Depends(current_user)) -> dict:
-    return await commands.player_command(user.id, body)
+async def command(body: dict = Body(...), user: User = Depends(current_user),
+                  key: str | None = Header(None, alias="Idempotency-Key")) -> dict:
+    return await command_service.player_command(user.id, body, key)
+
+
+@router.get("/api/commands/{cid}")
+def command_status(cid: int, user: User = Depends(current_user)) -> dict:
+    row = event_store.command(cid)
+    if not row or row.user_id != user.id:
+        raise HTTPException(404, "未找到命令")
+    return {"id": row.id, "status": row.status, "seq": row.seq, "result": row.result,
+            "error": row.error, "duplicates": row.duplicates}
 
 
 @router.get("/api/events")
 async def events(before: int | None = None, limit: int = Query(40, ge=1, le=200), mine: bool = False,
                  actor: str | None = None, types: str | None = None, user: User = Depends(current_user)) -> dict:
     kinds = [t for t in (types or "").split(",") if t] or None
-    rows = await blocking(store.feed, before=before, limit=limit, actor=actor, types=kinds,
+    rows = await blocking(event_store.feed, before=before, limit=limit, actor=actor, types=kinds,
                           involving=user.id if mine else None, viewer=user.id)
     return {"events": rows}
 
@@ -88,17 +99,17 @@ async def events(before: int | None = None, limit: int = Query(40, ge=1, le=200)
 async def chronicle(limit: int = Query(400, ge=10, le=2000), user: User = Depends(current_user)) -> dict:
     """The town chronicle: notable events only (disasters, famines, passed
     proposals, completed projects, festivals, season turns, time skips)."""
-    return {"events": await blocking(store.chronicle, limit)}
+    return {"events": await blocking(event_store.chronicle, limit)}
 
 
 @router.get("/api/history/range")
 async def history_range(user: User = Depends(current_user)) -> dict:
-    return await blocking(store.tick_range)
+    return await blocking(event_store.tick_range)
 
 
 @router.get("/api/history/state")
 async def history_state(tick: int = Query(ge=0), user: User = Depends(current_user)) -> dict:
-    world, seq = await blocking(store.state_at_tick, tick)
+    world, seq = await blocking(event_store.state_at_tick, tick)
     out = public_world(world)
     out["agents"] = {aid: {k: a[k] for k in ("id", "name", "kind", "color", "x", "z", "activity", "sleeping",
                                               "bubble", "task", "home", "level")}
@@ -107,10 +118,10 @@ async def history_state(tick: int = Query(ge=0), user: User = Depends(current_us
 
 
 @router.get("/api/report")
-async def report(user: User = Depends(current_user)) -> dict:  # mirror read stays on the loop
+async def report(response: Response, user: User = Depends(current_user)) -> dict:
+    days, source, _ = await blocking(report_cache.report_days)
+    response.headers["X-History-Cache"] = source
     w = _world()
-    rng = await blocking(store.tick_range)
-    days = await blocking(_daily_series, rng)
     rel = []
     for a in w["agents"].values():
         for b, v in a["relations"].items():
@@ -122,23 +133,3 @@ async def report(user: User = Depends(current_user)) -> dict:  # mirror read sta
                             "reputation": a["reputation"]} for a in w["agents"].values()),
                           key=lambda x: -x["xp"])[:10],
     }
-
-
-def _daily_series(rng: dict) -> list[dict]:
-    """One point per day from the stored midnight snapshots (cheap: no replay)."""
-    from sqlalchemy import select
-
-    from ...infra.db import Session
-    from ...infra.models import Snapshot
-
-    out = []
-    with Session() as db:
-        for snap in db.scalars(select(Snapshot).order_by(Snapshot.seq.desc()).limit(30)):
-            s = snap.state
-            agents = s["agents"].values()
-            out.append({
-                "day": clock.day(s["tick"]), "tick": s["tick"], "treasury": s["treasury"],
-                "cash": sum(a["cash"] for a in agents), "mood": round(sum(a["mood"] for a in agents) / max(1, len(s["agents"]))),
-                "trades": s["town"]["trades"], "residents": len(s["agents"]),
-            })
-    return list(reversed(out))

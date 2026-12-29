@@ -9,7 +9,8 @@ import tempfile
 import httpx
 import pytest
 
-_tmp = tempfile.mkdtemp(prefix="town-api-")
+_scratch = tempfile.TemporaryDirectory(prefix="town-api-")
+_tmp = _scratch.name
 os.environ.update({
     "TOWN_DATABASE_URL": f"sqlite:///{_tmp}/town.db",
     "TOWN_TICK_SECONDS": "3600",  # tests advance time explicitly
@@ -20,7 +21,7 @@ os.environ.update({
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.ai import provider  # noqa: E402
+from app.services.ai import provider  # noqa: E402
 from app.main import app  # noqa: E402
 from app.runtime import rt  # noqa: E402
 
@@ -38,8 +39,8 @@ def login(c: TestClient, user: str = "wangjue") -> None:
 
 def tick(c: TestClient, n: int = 1) -> None:
     for _ in range(n):
-        c.portal.call(lambda: rt.host.step(force_tick=True))
-    c.portal.call(rt.mirror.refresh)
+        c.portal.call(lambda: rt.command_worker.step(force_tick=True))
+    c.portal.call(rt.read_model.refresh)
 
 
 def test_login_and_profile(client):
@@ -156,8 +157,8 @@ def test_model_config_and_ai_plan(client):
     assert cfg["configured"] and cfg["model"] == "demo-model" and "sk-test" not in json.dumps(cfg)
     provider.transport = _mock_model({"summary": "先钓鱼再烤鱼，晚上回家", "steps": [{"type": "fish"}, {"type": "grill"}, {"type": "rest"}]})
     try:
-        from app.api import commands
-        client.portal.call(commands.submit, {"type": "presence", "agent": "wangjue", "away": True}, "wangjue")
+        from app.services import command_service
+        client.portal.call(command_service.submit, {"type": "presence", "agent": "wangjue", "away": True}, "wangjue")
         assert client.post("/api/agent/plan", json={"instruction": "多赚点钱"}).status_code == 409  # offline
         with client.websocket_connect("/api/ws") as ws:
             ws.receive_text()
@@ -182,17 +183,17 @@ def test_logout(client):
 
 
 def test_log_rebuilds_the_live_world(client):
-    from app.sim import store
+    from app.repositories import event_store
 
     tick(client, 3)
-    rebuilt, seq = store.load_world()
-    assert seq == rt.host.seq
-    assert rebuilt == rt.host.world
-    assert rt.mirror.world == rt.host.world
+    rebuilt, seq = event_store.load_world()
+    assert seq == rt.command_worker.seq
+    assert rebuilt == rt.command_worker.world
+    assert rt.read_model.world == rt.command_worker.world
 
 
 def test_town_model_deliberation_becomes_an_intent(client):
-    from app.ai.town import TownMind
+    from app.services.ai.town import TownMind
     from app.infra.config import settings
 
     settings.town_model_base_url, settings.town_model_key, settings.town_model_name = (
@@ -201,11 +202,11 @@ def test_town_model_deliberation_becomes_an_intent(client):
                                       "calls": [{"tool": "focus", "args": {"action": "chop", "hours": 6}},
                                                 {"tool": "say", "args": {"text": "上山砍柴去！"}}]})
     try:
-        from app.api import commands
-        mind = TownMind(lambda: rt.host.world, lambda p: commands.submit(p, None, wait=False))
+        from app.services import command_service
+        mind = TownMind(lambda: rt.command_worker.world, lambda p: command_service.submit(p, None, wait=False))
         client.portal.call(mind.deliberate, "npc-2", "morning")
         tick(client)
-        npc = rt.mirror.world["agents"]["npc-2"]
+        npc = rt.read_model.world["agents"]["npc-2"]
         assert npc["intent"]["focus"] == "chop"
         assert npc["thinks"]["n"] == 1
     finally:
@@ -337,7 +338,7 @@ def test_god_hand_commands_work(client):
     assert r.status_code == 409
 
 
-def test_reset_archives_and_starts_a_new_town(client):
+def test_reset_starts_a_new_town_without_backup(client):
     login(client)
     before_seq = client.get("/api/world").json()["seq"]
     client.post("/api/command", json={"type": "fast_forward", "days": 1})
@@ -355,4 +356,4 @@ def test_reset_archives_and_starts_a_new_town(client):
     import os
     db_path = os.environ["TOWN_DATABASE_URL"].split("///")[1]
     archives = glob.glob(os.path.join(os.path.dirname(db_path), "archive", "*.db"))
-    assert archives, "expected an archived database copy"
+    assert not archives, "reset must not retain a rollback database"

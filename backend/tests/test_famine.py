@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import pytest
 
-from app.kernel import copy_world, new_world, replay
-from app.kernel.balance import balance
-from app.kernel.rules import famine as famine_mod
-from app.kernel.rules.market import buy_price, quote
-from app.kernel.world import money
+from app.domain import copy_world, new_world, replay
+from app.domain.balance import balance
+from app.domain.rules import famine as famine_mod
+from app.domain.rules.market import buy_price, quote
+from app.domain.world import money
 from tests.conftest import Sim
 
 NPC = "npc-2"  # 陈禾, a diligent npc
@@ -21,7 +21,7 @@ NPC = "npc-2"  # 陈禾, a diligent npc
 @pytest.fixture
 def calm_climate(monkeypatch):
     """Stub the midnight weather draw; tests control tomorrow's weather."""
-    from app.kernel.rules import weather as weather_mod
+    from app.domain.rules import weather as weather_mod
 
     state = {"weather": "cloudy"}
 
@@ -48,7 +48,7 @@ def famine_cfg():
 def calm_cards(monkeypatch):
     """Neutralise the midnight card draw so surprise droughts/fires cannot
     interfere with a scenario the test is driving."""
-    from app.kernel.rules import director as director_mod
+    from app.domain.rules import director as director_mod
 
     monkeypatch.setattr(director_mod, "_play", lambda tx, rand, card, expires: ("平静的一天", {}))
 
@@ -63,7 +63,7 @@ def _midnights(sim: Sim, n: int) -> None:
     Day 1 starts at 08:00, so the first midnight falls at tick 96 and the
     following ones every 144 ticks; use the clock's own predicate instead of
     arithmetic."""
-    from app.kernel import clock
+    from app.domain import clock
 
     seen = 0
     while seen < n:
@@ -132,8 +132,8 @@ def test_rain_moves_to_recovery_then_chain_ends(calm_climate, calm_cards):
 
 
 def test_crisis_spawns_conflicts_plague_risk_and_refugee(calm_climate, calm_cards, monkeypatch):
-    from app.kernel import clock
-    from app.minds import deliberation as deliberation_mod
+    from app.domain import clock
+    from app.services.decisions import deliberation as deliberation_mod
 
     monkeypatch.setattr(deliberation_mod, "npc_proposals", lambda tx, rand: None)
     sim = Sim(seed=7)
@@ -156,7 +156,7 @@ def test_crisis_spawns_conflicts_plague_risk_and_refugee(calm_climate, calm_card
 
 
 def test_relief_proposal_distributes_grain_and_eases_chain(calm_climate, calm_cards, monkeypatch):
-    from app.minds import deliberation as deliberation_mod
+    from app.services.decisions import deliberation as deliberation_mod
 
     monkeypatch.setattr(deliberation_mod, "npc_proposals", lambda tx, rand: None)
     sim = Sim(seed=8)
@@ -185,10 +185,10 @@ def test_relief_requires_active_famine(sim, player):
 
 def test_npc_famine_ideas_reach_the_hall(calm_climate):
     """During a famine the hourly hook can bring relief/levy ideas to the hall."""
-    from app.kernel import engine
-    from app.kernel.rand import Rand
-    from app.kernel.tx import Tx
-    from app.minds.deliberation import npc_proposals
+    from app.domain import engine
+    from app.domain.rand import Rand
+    from app.domain.tx import Tx
+    from app.services.decisions.deliberation import npc_proposals
 
     sim = Sim(seed=10)
     _force_drought(sim)
@@ -250,7 +250,7 @@ def test_new_world_starts_without_famine():
 
 def _crisis_world(calm_climate, calm_cards, monkeypatch, seed=30):
     """A world already in famine crisis, with npc self-rescue stubbed out."""
-    from app.minds import deliberation as deliberation_mod
+    from app.services.decisions import deliberation as deliberation_mod
 
     monkeypatch.setattr(deliberation_mod, "npc_proposals", lambda tx, rand: None)
     sim = Sim(seed=seed)
@@ -263,7 +263,7 @@ def _crisis_world(calm_climate, calm_cards, monkeypatch, seed=30):
 def test_relief_closing_after_famine_ends_does_not_stall(calm_climate, calm_cards, monkeypatch):
     """B1a: the famine can end during the vote window; closing must not raise
     and must not wedge the after-tick hook (further proposals keep working)."""
-    from app.minds import deliberation as deliberation_mod
+    from app.services.decisions import deliberation as deliberation_mod
 
     monkeypatch.setattr(deliberation_mod, "npc_proposals", lambda tx, rand: None)
     sim = Sim(seed=30)
@@ -288,7 +288,7 @@ def test_relief_closing_after_famine_ends_does_not_stall(calm_climate, calm_card
 def test_relief_without_grain_returns_note_instead_of_raising(calm_climate, calm_cards, monkeypatch):
     """B1b: with an empty granary, relief must note the fact, never raise
     (residents restock the market on their own, so this is unit-tested)."""
-    from app.kernel.tx import Tx
+    from app.domain.tx import Tx
 
     sim = _crisis_world(calm_climate, calm_cards, monkeypatch)
     sim.world["market"]["stock"]["grain"] = 0

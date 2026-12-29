@@ -14,9 +14,9 @@ import json
 
 from hypothesis import HealthCheck, event, given, settings, strategies as st
 
-from app.kernel import RuleError, copy_world, execute, new_world, replay
-from app.kernel import invariants
-from app.kernel.content import ACTIONS, ITEMS, PLAYERS, PROJECTS, REQUESTS
+from app.domain import RuleError, copy_world, execute, new_world, replay
+from app.domain import invariants
+from app.domain.content import ACTIONS, ITEMS, PLAYERS, PROJECTS, REQUESTS
 
 BASE = new_world(42)
 PLAYER_IDS = [p for p, _ in PLAYERS]

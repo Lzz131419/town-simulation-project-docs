@@ -8,12 +8,12 @@ from pathlib import Path
 from alembic import command
 from alembic.config import Config
 
-from .infra.config import database_url, settings
+from .infra.config import settings
 from .infra.db import Session, engine
 from .infra.models import User
 from .infra.security import passwords
-from .kernel.content import PLAYERS
-from .sim import store
+from .domain.content import PLAYERS
+from .repositories import event_store
 
 log = logging.getLogger("town.boot")
 BACKEND = Path(__file__).resolve().parents[1]
@@ -38,8 +38,8 @@ def _refuse_foreign_schema(cfg: Config) -> None:
         current = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
     if current and current not in known:
         raise RuntimeError(
-            f"数据库 {database_url()} 来自旧版本（迁移版本 {current}），v3 不会改写它。"
-            "请把 TOWN_DATABASE_URL 指向新的文件（默认 sqlite:///.local/town-v3.db）。"
+            f"数据库版本 {current} 不兼容，已保留原有数据。"
+            "请核对 PostgreSQL 数据卷或测试库地址。"
         )
 
 
@@ -56,5 +56,17 @@ def initialize() -> None:
     engine()
     migrate()
     seed_users()
-    store.ensure_world(settings.seed)
+    event_store.ensure_world(settings.seed)
     log.info("database ready")
+
+
+def connect() -> None:
+    """The Worker migrates and seeds before Compose starts the API."""
+    if settings.secrets_dir:
+        engine()
+    else:
+        initialize()
+
+
+if __name__ == "__main__":
+    initialize()

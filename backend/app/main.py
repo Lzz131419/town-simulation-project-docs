@@ -1,4 +1,4 @@
-"""FastAPI application: API routes, realtime hub, embedded simulation, built frontend."""
+"""FastAPI application: API routes, WebSocket delivery, query model and static assets."""
 
 from __future__ import annotations
 
@@ -6,36 +6,37 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import bootstrap
-from .ai.town import TownMind
-from .api import commands
-from .api.live import Hub, WorldMirror
-from .api.routes import agent, archives, auth, realtime, social, world
+from .services.ai.town import TownMind
+from .services import command_service
+from .api.realtime_service import WebSocketHub, WorldReadModel
+from .api.routes import agent, archives, auth, jobs, realtime, social, world
+from .infra import db_events
 from .infra.aio import blocking
 from .infra.config import ROOT, settings
-from .kernel.errors import RuleError
+from .domain.errors import RuleError
 from .runtime import rt
-from .sim.host import SimHost
+from .workers.command_worker import CommandWorker
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("town")
 
 
 async def _follow_log() -> None:
-    """Mirror the event log and push frames to connected players."""
-    while True:
-        try:
-            events = await rt.mirror.refresh()
-            await asyncio.sleep(0.05 if events else 0.1)
-        except asyncio.CancelledError:
-            raise
-        except Exception:  # pragma: no cover
-            log.exception("mirror refresh failed")
-            await asyncio.sleep(1)
+    """Refresh on database commit and reconcile periodically if a signal is lost."""
+    async with db_events.wakeups(db_events.EVENTS) as wait:
+        while True:
+            try:
+                while await rt.read_model.refresh():
+                    await asyncio.sleep(0)
+                await wait()
+            except Exception:
+                log.exception("Read model refresh failed")
+                await asyncio.sleep(1)
 
 
 async def _reaper() -> None:
@@ -48,28 +49,28 @@ async def _reaper() -> None:
 
 
 async def start_runtime() -> None:
-    await blocking(bootstrap.initialize)
-    if settings.sim_mode == "embedded":
-        rt.host = SimHost()
-        await rt.host.start()
-        mind = TownMind(lambda: rt.host.world, lambda payload: commands.submit(payload, None, wait=False))
-        rt.host.listeners.append(mind.on_events)
-        rt.tasks.append(asyncio.create_task(rt.host.run()))
-    rt.mirror = WorldMirror()
-    await rt.mirror.load()
-    rt.hub = Hub(rt.mirror)
-    rt.mirror.listeners.append(rt.hub.broadcast)
+    await blocking(bootstrap.connect)
+    if settings.worker_mode == "embedded":
+        rt.command_worker = CommandWorker()
+        await rt.command_worker.start()
+        mind = TownMind(lambda: rt.command_worker.world, lambda payload: command_service.submit(payload, None, wait=False))
+        rt.command_worker.listeners.append(mind.on_events)
+        rt.tasks.append(asyncio.create_task(rt.command_worker.run()))
+    rt.read_model = WorldReadModel()
+    await rt.read_model.load()
+    rt.hub = WebSocketHub(rt.read_model)
+    rt.read_model.listeners.append(rt.hub.broadcast)
     rt.tasks += [asyncio.create_task(_follow_log()), asyncio.create_task(_reaper())]
 
 
 async def stop_runtime() -> None:
-    if rt.host:
-        await rt.host.stop()
+    if rt.command_worker:
+        await rt.command_worker.stop()
     for task in rt.tasks:
         task.cancel()
     await asyncio.gather(*rt.tasks, return_exceptions=True)
     rt.tasks.clear()
-    rt.host = rt.mirror = rt.hub = None
+    rt.command_worker = rt.read_model = rt.hub = None
 
 
 @asynccontextmanager
@@ -81,8 +82,8 @@ async def lifespan(_app: FastAPI):
         await stop_runtime()
 
 
-app = FastAPI(title="雾河镇 v3", version="3.0.0", lifespan=lifespan)
-for module in (auth, world, social, agent, archives, realtime):
+app = FastAPI(title="雾河镇 v3", version="3.1.0", lifespan=lifespan)
+for module in (auth, world, social, agent, archives, realtime, jobs):
     app.include_router(module.router)
 
 
@@ -106,8 +107,7 @@ def spa_file(path: str, dist=None):
 if DIST.exists():
     app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
 
-    @app.get("/{path:path}", include_in_schema=False)
-    def spa(path: str) -> FileResponse:
-        if path.startswith("api/"):
-            raise HTTPException(404)
-        return FileResponse(spa_file(path))
+    @app.get("/", include_in_schema=False)
+    @app.get("/index.html", include_in_schema=False)
+    def frontend() -> FileResponse:
+        return FileResponse(spa_file("index.html"))

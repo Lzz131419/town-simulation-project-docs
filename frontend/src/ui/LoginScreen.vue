@@ -65,7 +65,7 @@ const error = ref("");
 const busy = ref(false);
 const reveal = ref(false);
 const pwInput = ref<HTMLInputElement | null>(null);
-// The six player residents of the demo town (backend/app/kernel/content.py PLAYERS).
+// The six player residents of the demo town (backend/app/domain/content.py PLAYERS).
 const RESIDENTS = [
   { id: "zhangguo", name: "张果" },
   { id: "wangjue", name: "王崛" },

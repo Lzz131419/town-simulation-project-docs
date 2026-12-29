@@ -92,7 +92,7 @@
         <label class="field"
           >数量<input v-model.number="form.qty" type="number" min="1" :max="cat.book.max_quantity"
         /></label>
-        <button class="btn primary" type="submit">挂单</button>
+        <button class="btn primary" type="submit" :disabled="posting">挂单</button>
       </form>
       <p class="hint small">
         商行参考：买 {{ quote.buy }}，卖 {{ quote.sell }}。{{
@@ -218,11 +218,18 @@ function trade(kind: "buy" | "sell", item: string): void {
   const n = Math.max(1, Math.min(10, amount[item] || 1));
   void store.act({ type: kind, item, qty: n }, `已出发去集市${kind === "buy" ? "买" : "卖"}${itemName(item)}`);
 }
-function post(): void {
-  void store.command(
-    { type: "book.post", side: form.side, item: form.item, price: form.price, qty: form.qty },
-    "挂单已挂出",
-  );
+const posting = ref(false);
+async function post(): Promise<void> {
+  if (posting.value) return;
+  posting.value = true;
+  try {
+    await store.command(
+      { type: "book.post", side: form.side, item: form.item, price: form.price, qty: form.qty },
+      "挂单已挂出",
+    );
+  } finally {
+    posting.value = false;
+  }
 }
 function cancel(id: number): void {
   void store.command({ type: "book.cancel", order: id }, "挂单已撤回");

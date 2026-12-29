@@ -1,36 +1,62 @@
-# v3 部署与运行说明
+# Docker 运行手册
 
-日期：2026-12-15。本文汇总 v3 的部署注意事项，来源是实际验证结果与 [verification.md](verification.md) 的“尚未解决或未验证”清单。
+## 启停命令
 
-## 运行模式
+启动 Docker Desktop，在含 [compose.yaml](../../compose.yaml) 的项目目录中执行以下命令。
 
-- **嵌入式（默认）**：模拟宿主运行在 API 进程内，只开一个 API worker（`TOWN_SIM_MODE=embedded`）。
-- **独立模拟 + 多 worker**：先运行 `python -m app.sim`（模拟宿主唯一写者，通过数据库租约保证唯一），API 再以多个 worker 启动（`TOWN_SIM_MODE=external`），见 `npm run start:split`。
+```sh
+docker compose up -d --build --wait --wait-timeout 180
+docker compose ps
+```
 
-## 多 worker 部署的限制
+[小镇首页](http://127.0.0.1:8080/)与[接口文档](http://127.0.0.1:8080/docs)使用同一个本机端口。首次启动需要获取镜像与构建依赖。端口冲突时，在根目录的 `.env` 中指定 `TOWN_HTTP_PORT`。演示账号和模型设置见 [README](../../README.md)。
 
-- 在线状态以世界中的“离开”标记为准，信件每分钟补拉；但**同一玩家在两个 worker 上各开一个页面时，关掉其中一个仍会让分身接管**。
-- 多 worker 部署建议开启**会话粘滞（session stickiness）**，把同一会话固定到同一 worker，避免双页面与推送的竞态。
+```sh
+docker compose stop
+docker compose up -d --wait
+```
 
-## 演示账号与密码
+上面两条命令分别停止和恢复服务。修改代码后再加 `--build`。已安装 npm 的电脑也可以使用 `npm start`、`npm run status` 和 `npm stop`。日常停机保留具名卷，切勿在有用数据的环境使用删除卷的参数。
 
-- 首次安装时六个演示账号的密码与用户名相同（如 `wangjue`/`wangjue`），登录后界面会提醒修改密码（登录响应带 `default_password` 标记）。
-- **部署到公网前必须先修改全部演示账号密码**；否则任何人都能登录操作这些居民。
+## 容器与启动顺序
 
-## 真实外部模型（可选）
+| 服务 | 职责 | 启动依赖 |
+| --- | --- | --- |
+| postgres | PostgreSQL 16。初始化脚本只在首次启动时创建必要密钥 | 保留现有数据库卷与密钥卷 |
+| redis | 公共报表缓存，可回源 PostgreSQL | PostgreSQL 就绪 |
+| rabbitmq | 两条持久化消息队列，使用精简镜像和 AMQP 端口检查 | PostgreSQL 就绪 |
+| worker | 执行 Alembic 迁移和必要的初始化，再启动消息发布、命令消费、后台任务消费和周期调度 | PostgreSQL、RabbitMQ 就绪 |
+| api | FastAPI 提供静态资源、HTTP 接口和 WebSocket，默认绑定本机 8080 | Worker 就绪、Redis 已启动 |
 
-- 玩家自接模型：在“我的分身 → AI 规划”填写 OpenAI 兼容的 HTTPS 基础地址、API Key 与模型名；密钥经 Fernet 加密后存库，只在玩家在线时调用，每人每日有调用上限。
-- “小镇模型”（系统居民深思与日报润色）通过 `.env` 的 `TOWN_TOWN_MODEL_BASE_URL / _KEY / _NAME` 配置；不配置时居民按规则生活、日报用模板，功能不缺失。
-- 密钥只放 `.env`（已被 .gitignore 忽略），不进仓库、不进前端。
+API 和 Worker 共用 `mist-river-town:local` 镜像。只需要一次应用构建，前端使用多阶段构建，Node.js 不作为运行服务。服务名和容器名可能因 Compose 项目名变化，命令中使用表中的服务名。
 
-## Windows 本地开发
+原有数据库、消息队列和密钥分别使用 `town-postgres`、`town-rabbit` 和 `runtime-secrets` 卷。密钥丢失后无法直接解密已保存的模型配置。自动迁移与账号初始化不会覆盖已存在的账户密码。不要并行启动两个使用同一数据库卷的 PostgreSQL 容器。
 
-- 需要 Node.js 22+ 与 Python 3.12+。`npm run setup` 会创建 `.venv`、安装依赖并建库；`npm start` 打开 http://127.0.0.1:5173。
-- `backend/requirements.lock` 中 `uvloop`、`zstandard` 已加 `sys_platform != "win32"` 标记（仅 Linux/macOS 安装，Windows 自动跳过，代码不依赖它们）；`PyYAML` 按 Python 版本分档（3.14+ 用 6.0.5，其余用 6.0.3），Windows 上无须安装 C 编译器。
-- 若 `python3` 命令不可用（旧版 Windows 或未装 Python 启动器），可改用完整路径的 Python 运行 `scripts/setup.py` 与 `scripts/dev.py`。
+## 检查服务
 
-## 数据库与升级
+```sh
+docker compose logs --tail 30 api worker
+docker compose exec -T -w /app/backend api alembic check
+docker compose exec -T rabbitmq rabbitmqctl -q list_queues name messages_ready messages_unacknowledged consumers
+curl -fsS http://127.0.0.1:8080/api/health/ready
+```
 
-- v3 使用独立的 `.local/town-v3.db`，不会改写 v2 的 `.local/town.db`；指向带 v2 迁移记录的数据库时启动会拒绝改写并给出说明。
-- 迁移用 Alembic：`alembic upgrade head && alembic check`；改动模型后必须补迁移并运行 `scripts/verify_sqlite_migration.py`。
-- 停服期间不补算时间；重启后小镇从事件日志继续。
+默认两个队列各有一个消费者。就绪端点中的 `worker.running` 反映业务写入租约，`seq` 是已提交序号，`read_model_seq` 是 API 已应用的序号。短暂偏差可发生在提交与推送之间。业务操作出现 504 时保留原请求编号，避免创建重复订单。
+
+外部模型可选，配置示例见 [环境模板](../../.env.example)。本机示例使用简易账号，服务只向环回地址发布端口。部署到其他环境前应调整账号与访问策略。
+
+## 开发与验证
+
+常规部署只要求 Docker 和 Compose。开发时可用 Python 3.12 和 Node.js 22 执行以下检查。
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r backend/requirements.lock
+npm ci --prefix frontend
+npm run lint
+npm run build
+npm run test:coverage
+npm run docs:check
+```
+
+测试默认使用临时 SQLite。浏览器回归可能写入挂单、信件并改变一名测试用户的密码，需指向隔离实例。详细步骤见 [Docker 集成验证](docker-verification.md)。

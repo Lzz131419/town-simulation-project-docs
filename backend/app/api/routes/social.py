@@ -10,11 +10,11 @@ from ...infra.aio import blocking
 from ...infra.db import Session
 from ...infra.models import Message, Newspaper, User
 from ...infra.security import current_user
-from ...kernel import clock
-from ...kernel.content import ITEMS
-from ...kernel.rules.twin import describe
+from ...domain import clock
+from ...domain.content import ITEMS
+from ...domain.rules.twin import describe
 from ...runtime import rt
-from ...sim import store
+from ...repositories import event_store
 
 router = APIRouter(tags=["social"])
 
@@ -47,7 +47,7 @@ async def send(body: LetterBody, user: User = Depends(current_user)) -> dict:
         with Session() as db:
             if not db.get(User, body.to):
                 raise HTTPException(404, "收信人不存在（只能写给其他玩家）")
-            tick = rt.mirror.world["tick"] if rt.mirror and rt.mirror.world else 0
+            tick = rt.read_model.world["tick"] if rt.read_model and rt.read_model.world else 0
             m = Message(sender_id=user.id, recipient_id=body.to, text=body.text.strip(), tick=tick)
             db.add(m)
             db.commit()
@@ -80,10 +80,10 @@ def newspaper(day: int, user: User = Depends(current_user)) -> dict:
 @router.get("/api/twin/digest")
 async def digest(since: int | None = None, user: User = Depends(current_user)) -> dict:
     """What happened while the player was away: narrative, numbers, approvals, undo."""
-    w = rt.mirror.world
+    w = rt.read_model.world
     a = w["agents"][user.id]
     start = since if since is not None else (a.get("away_since") or max(0, w["tick"] - 144))
-    rows = await blocking(store.feed, limit=200, involving=user.id, since_tick=start, viewer=user.id)
+    rows = await blocking(event_store.feed, limit=200, involving=user.id, since_tick=start, viewer=user.id)
     rows = list(reversed(rows))
     gains: dict[str, int] = {}
     cash = 0
@@ -100,7 +100,7 @@ async def digest(since: int | None = None, user: User = Depends(current_user)) -
     lines = []
     if counts:
         top = sorted(counts.items(), key=lambda kv: -kv[1])[:3]
-        from ...kernel.content import ACTIONS
+        from ...domain.content import ACTIONS
         lines.append("分身主要在" + "、".join(f"{ACTIONS[k]['name']}（{n}次）" for k, n in top if k in ACTIONS))
     if gains:
         lines.append("收获了" + "、".join(f"{n}份{ITEMS[k]['name']}" for k, n in gains.items() if k in ITEMS))

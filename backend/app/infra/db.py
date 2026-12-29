@@ -1,4 +1,4 @@
-"""Database engine and sessions (SQLite WAL locally, PostgreSQL via TOWN_DATABASE_URL)."""
+"""Database engine and sessions (PostgreSQL in Docker, SQLite WAL in isolated tests)."""
 
 from __future__ import annotations
 

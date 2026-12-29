@@ -9,8 +9,8 @@ import argparse
 import json
 from time import perf_counter
 
-from app.kernel import execute, new_world
-from app.kernel.world import money
+from app.domain import execute, new_world
+from app.domain.world import money
 
 TICKS_PER_DAY = 144
 

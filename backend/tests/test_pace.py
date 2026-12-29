@@ -5,10 +5,10 @@ import asyncio
 
 import pytest
 
-from app.kernel import copy_world, execute, new_world, replay
-from app.kernel.balance import balance
-from app.kernel.grid import RIVER_BRIDGE_TILES
-from app.kernel.rules.actions import work_ticks
+from app.domain import copy_world, execute, new_world, replay
+from app.domain.balance import balance
+from app.domain.grid import RIVER_BRIDGE_TILES
+from app.domain.rules.actions import work_ticks
 
 
 @pytest.mark.parametrize("minutes", [20, 30, 45])
@@ -92,9 +92,9 @@ def test_simhost_processes_commands_between_slow_ticks_and_replays_sqlite(tmp_pa
     from app.infra import db
     from app.infra.config import settings
     from app.infra.models import Base
-    from app.sim import store
-    from app.sim.host import SimHost
-    import app.sim.host as host_module
+    from app.repositories import event_store
+    from app.workers.command_worker import CommandWorker
+    import app.workers.command_worker as host_module
 
     monkeypatch.setattr(settings, "database_url", f"sqlite:///{tmp_path}/pace.db")
     monkeypatch.setattr(settings, "stride_seconds", 0.5)
@@ -106,12 +106,12 @@ def test_simhost_processes_commands_between_slow_ticks_and_replays_sqlite(tmp_pa
     monkeypatch.setattr(host_module, "time", SimpleNamespace(monotonic=lambda: now[0]))
 
     async def scenario():
-        host = SimHost(tick_seconds=12.5)
+        host = CommandWorker(tick_seconds=12.5)
         await host.start()
-        store.submit({"type": "presence", "agent": "wangjue", "away": False})
-        cid = store.submit({"type": "act", "agent": "wangjue", "action": {"type": "go", "place": "fishery"}})
+        event_store.submit({"type": "presence", "agent": "wangjue", "away": False})
+        cid = event_store.submit({"type": "act", "agent": "wangjue", "action": {"type": "go", "place": "fishery"}})
         await host.step()
-        assert store.command(cid).status == "applied"
+        assert event_store.command(cid).status == "applied"
         assert host.world["tick"] == 0
         a = copy_world(host.world)["agents"]["wangjue"]
         now[0] += 0.5
@@ -131,12 +131,12 @@ def test_simhost_processes_commands_between_slow_ticks_and_replays_sqlite(tmp_pa
             now[0] += 12.5
             await host.step()
         assert host.world["tick"] == 144
-        restored, seq = store.load_world()
+        restored, seq = event_store.load_world()
         assert restored == host.world and seq == host.seq
         before = copy_world(host.world)
         await host.stop()
         now[0] += 86400
-        restarted = SimHost(tick_seconds=12.5)
+        restarted = CommandWorker(tick_seconds=12.5)
         await restarted.start()
         await restarted.step()
         assert restarted.world == before  # downtime is not simulated

@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from ..kernel import clock
-from ..kernel.content import ITEMS
-from ..kernel.rules import book, hall
-from ..kernel.rules.market import liquidity, quote
-from ..kernel.world import capacity, level, owned_home
-from ..minds import habits
-from ..sim.store import FEED_HIDDEN, OWNER_ONLY
+from ..domain import clock
+from ..domain.content import ITEMS
+from ..domain.rules import book, hall
+from ..domain.rules.market import liquidity, quote
+from ..domain.world import capacity, level, owned_home
+from ..services.decisions import habits
+from ..repositories.event_store import FEED_HIDDEN, OWNER_ONLY
 
 SECTIONS = ("weather", "season", "treasury", "market", "book", "projects", "proposals", "params",
             "director", "market_day", "homes", "town")
