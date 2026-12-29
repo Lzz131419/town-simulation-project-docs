@@ -8,16 +8,16 @@ import json
 import httpx
 import pytest
 
-from app.kernel import RuleError, copy_world, new_world
-from app.kernel import inventory as inv
-from app.kernel.world import money
-from app.kernel import invariants
+from app.domain import RuleError, copy_world, new_world
+from app.domain import inventory as inv
+from app.domain.world import money
+from app.domain import invariants
 
 
 # --- provider -------------------------------------------------------------------
 
 def test_parse_extracts_json_from_fenced_or_chatty_output():
-    from app.ai.provider import ModelError, parse
+    from app.services.ai.provider import ModelError, parse
 
     raw = json.dumps({"choices": [{"message": {"content": "好的：\n```json\n{\"summary\": \"x\", \"steps\": []}\n```"}}],
                       "usage": {"prompt_tokens": 5, "completion_tokens": 7}}).encode()
@@ -47,7 +47,7 @@ def _run(coro):
 
 
 def test_provider_reports_http_errors_and_timeouts(model_env, monkeypatch):
-    from app.ai import provider
+    from app.services.ai import provider
 
     ep = provider.Endpoint("https://model.test/v1", "k", "m")
     for transport, message in (
@@ -63,7 +63,7 @@ def test_provider_reports_http_errors_and_timeouts(model_env, monkeypatch):
 
 
 def test_base_url_rules(model_env, monkeypatch):
-    from app.ai import provider
+    from app.services.ai import provider
     from app.infra import config
 
     for bad in ("http://x.test/v1", "https://user:pw@x.test/v1", "https://x.test:8443/v1", "https://x.test/v1?a=1"):
@@ -96,8 +96,8 @@ def test_invariants_detect_corruption():
 # --- twin undo paths ------------------------------------------------------------------
 
 def test_twin_buy_and_order_can_be_undone(sim):
-    from app.kernel.rules import twin
-    from app.kernel.tx import Tx
+    from app.domain.rules import twin
+    from app.domain.tx import Tx
 
     w = sim.world
     tx = Tx(w)
@@ -110,7 +110,7 @@ def test_twin_buy_and_order_can_be_undone(sim):
     entry = a["twin_log"][-1]["id"]
     text = twin.undo(tx, "wangjue", entry)
     assert "退给了商行" in text and a["cash"] == 80
-    from app.kernel.rules import book
+    from app.domain.rules import book
     order = book.post(tx, "wangjue", "bid", "fish", 3, 2)
     twin.log(tx, "wangjue", {"kind": "order", "side": "bid", "item": "fish", "order": order["id"], "reversible": True})
     twin.undo(tx, "wangjue", w["agents"]["wangjue"]["twin_log"][-1]["id"])
@@ -122,8 +122,8 @@ def test_twin_buy_and_order_can_be_undone(sim):
 
 
 def test_twin_reject_and_limits(sim):
-    from app.kernel.rules import twin
-    from app.kernel.tx import Tx
+    from app.domain.rules import twin
+    from app.domain.tx import Tx
 
     tx = Tx(sim.world)
     for i in range(7):
@@ -139,14 +139,14 @@ def test_twin_reject_and_limits(sim):
 # --- fixes from the review ------------------------------------------------------------
 
 def test_a_failing_hook_never_stops_the_clock(sim, monkeypatch):
-    from app.kernel.hooks import hooks
-    from app.kernel.rules.common import need
+    from app.domain.hooks import hooks
+    from app.domain.rules.common import need
 
     def broken(tx, rand):
         tx.set(["treasury"], tx.state["treasury"])  # partial change that must roll back
         need(False, "boom")
 
-    from app.kernel.engine import _install
+    from app.domain.engine import _install
 
     _install()  # the real hooks first, then replace one of them
     monkeypatch.setattr(hooks, "after_tick", broken)
@@ -157,8 +157,8 @@ def test_a_failing_hook_never_stops_the_clock(sim, monkeypatch):
 
 
 def test_festival_with_an_empty_treasury_is_paid_partially(sim):
-    from app.kernel.rules import society
-    from app.kernel.tx import Tx
+    from app.domain.rules import society
+    from app.domain.tx import Tx
 
     w = sim.world
     moved = w["treasury"] - 7
@@ -190,8 +190,8 @@ def test_contract_rejects_unknown_items(sim):
 
 
 def test_undoing_a_twin_sale_returns_the_same_batches_for_what_was_received(sim):
-    from app.kernel.rules import market, twin
-    from app.kernel.tx import Tx
+    from app.domain.rules import market, twin
+    from app.domain.tx import Tx
 
     w = sim.world
     inv.add(w["agents"]["wangjue"]["inventory"], "fish", 2, fresh=50)

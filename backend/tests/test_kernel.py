@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from app.kernel import RuleError, copy_world, execute, new_world, replay
-from app.kernel import clock, inventory as inv
-from app.kernel.content import PLACES, WORLD_MAP
-from app.kernel.grid import route, walkable
-from app.kernel.world import capacity, money
+from app.domain import RuleError, copy_world, execute, new_world, replay
+from app.domain import clock, inventory as inv
+from app.domain.content import PLACES, WORLD_MAP
+from app.domain.grid import route, walkable
+from app.domain.world import capacity, money
 
 
 def test_replay_rebuilds_identical_world(sim, player):
@@ -108,7 +108,7 @@ def test_rest_walks_home_sleeps_and_claims_home(sim, player):
 
 
 def test_weather_and_seasons_are_seeded():
-    from app.kernel.balance import balance
+    from app.domain.balance import balance
 
     a, b = new_world(3), new_world(3)
     for w in (a, b):
@@ -166,8 +166,8 @@ def test_warehouse_completion_raises_capacity(sim, player):
 
 
 def test_flood_success_and_failure(sim):
-    from app.kernel.rules import civic
-    from app.kernel.tx import Tx
+    from app.domain.rules import civic
+    from app.domain.tx import Tx
 
     w = sim.world
     tx = Tx(w)

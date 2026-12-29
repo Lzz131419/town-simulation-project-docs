@@ -1,9 +1,9 @@
 """Short fog windows, low event frequency and deterministic recovery of old saves."""
-from app.kernel import copy_world, execute, new_world, replay
-from app.kernel.balance import balance
-from app.kernel.rand import Rand
-from app.kernel.rules import director, weather
-from app.kernel.tx import Tx
+from app.domain import copy_world, execute, new_world, replay
+from app.domain.balance import balance
+from app.domain.rand import Rand
+from app.domain.rules import director, weather
+from app.domain.tx import Tx
 
 
 def at_minute(world, minute):

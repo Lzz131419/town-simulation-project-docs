@@ -13,9 +13,9 @@ from ...infra.aio import blocking
 from ...infra.db import Session
 from ...infra.models import Archive, User
 from ...infra.security import current_user
-from ...kernel import clock, inventory as inv
+from ...domain import clock, inventory as inv
 from ...runtime import rt
-from .. import commands
+from ...services import command_service
 
 router = APIRouter(tags=["archives"])
 
@@ -40,10 +40,10 @@ def list_archives(user: User = Depends(current_user)) -> dict:
 @router.post("/api/archives")
 async def create_archive(body: ArchiveBody, user: User = Depends(current_user)) -> dict:
     # Copy what we need on the event loop, where the mirror is updated, then write in a thread.
-    from ...kernel import copy_world
-    from ...kernel.world import level
+    from ...domain import copy_world
+    from ...domain.world import level
 
-    w = rt.mirror.world
+    w = rt.read_model.world
     tick = w["tick"]
     a = copy_world(w["agents"][user.id])
     payload = {"agent": {"cash": a["cash"], "level": level(a["progress"]["xp"]), "items": inv.total(a["inventory"]),
@@ -78,9 +78,9 @@ async def restore(aid: int, user: User = Depends(current_user)) -> dict:
         if not row or row.user_id != user.id:
             raise HTTPException(404, "归档不存在")
         payload = row.payload
-    await commands.player_command(user.id, {"type": "plan", "steps": payload["plan"], "summary": "从归档恢复"})
-    await commands.player_command(user.id, {"type": "contract", "contract": payload["contract"]})
-    await commands.player_command(user.id, {"type": "control", "mode": "manual"})
+    await command_service.player_command(user.id, {"type": "plan", "steps": payload["plan"], "summary": "从归档恢复"})
+    await command_service.player_command(user.id, {"type": "contract", "contract": payload["contract"]})
+    await command_service.player_command(user.id, {"type": "control", "mode": "manual"})
     return {"ok": True, "restored": ["plan", "contract"]}
 
 

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from app.kernel import RuleError, copy_world, replay
-from app.kernel import clock, invariants
-from app.minds import habits
+from app.domain import RuleError, copy_world, replay
+from app.domain import clock, invariants
+from app.services.decisions import habits
 
 
 def test_thirty_days_of_town_life_hold_every_invariant():
@@ -87,10 +87,10 @@ def test_routine_has_sleep_work_and_social_blocks():
 
 
 def test_neighbours_fill_bids_that_beat_the_shop(sim):
-    from app.kernel import inventory as inv
-    from app.kernel.rules.market import quote
-    from app.minds import deliberation
-    from app.kernel.tx import Tx
+    from app.domain import inventory as inv
+    from app.domain.rules.market import quote
+    from app.services.decisions import deliberation
+    from app.domain.tx import Tx
 
     sim.online("wangjue")
     price = quote(sim.world, "fruit", "sell") + 3
@@ -103,8 +103,8 @@ def test_neighbours_fill_bids_that_beat_the_shop(sim):
 
 
 def test_poor_treasury_pays_less():
-    from app.kernel import new_world
-    from app.kernel.rules.market import liquidity, quote
+    from app.domain import new_world
+    from app.domain.rules.market import liquidity, quote
 
     w = new_world()
     rich = quote(w, "ore", "sell")

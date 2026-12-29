@@ -1,68 +1,119 @@
-# Candidate deployment: PostgreSQL, a single simulation process, two API workers, daily backups.
-# Not yet run end to end; see docs/v3/verification.md.
+name: mist-river-town
+
+x-backend: &backend
+  image: mist-river-town:local
+  pull_policy: never
+  restart: unless-stopped
+  init: true
+  stop_grace_period: 35s
+  volumes:
+    - runtime-secrets:/run/town:ro
+  environment: &environment
+    TOWN_SECRETS_DIR: /run/town
+    TOWN_WORKER_MODE: external
+    TOWN_DAY_MINUTES: ${TOWN_DAY_MINUTES:-30}
+    TOWN_STRIDE_SECONDS: ${TOWN_STRIDE_SECONDS:-0.5}
+    TOWN_TICK_SECONDS: ${TOWN_TICK_SECONDS:-}
+    TOWN_MODEL_MIN_INTERVAL: ${TOWN_MODEL_MIN_INTERVAL:-10}
+    TOWN_MODEL_DAILY_CALLS: ${TOWN_MODEL_DAILY_CALLS:-30}
+    TOWN_TOWN_MODEL_DAILY_CALLS: ${TOWN_TOWN_MODEL_DAILY_CALLS:-40}
+    TOWN_FAST_FORWARD_MAX_DAYS: ${TOWN_FAST_FORWARD_MAX_DAYS:-366}
+
+x-probe: &probe
+  start_period: 35s
+  start_interval: 2s
+  interval: 30s
+  timeout: 5s
+  retries: 3
+
 services:
-  db:
+  postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
+    entrypoint: [sh, /opt/town/init-database.sh]
+    command: [postgres]
     environment:
       POSTGRES_USER: town
-      POSTGRES_PASSWORD: town-local
       POSTGRES_DB: town
+      POSTGRES_PASSWORD_FILE: /run/town/postgres
     volumes:
+      - ./scripts/init-database.sh:/opt/town/init-database.sh:ro
+      - runtime-secrets:/run/town
       - town-postgres:/var/lib/postgresql/data
     healthcheck:
-      test: [CMD-SHELL, "pg_isready -U town -d town"]
-      interval: 5s
-      timeout: 3s
-      retries: 12
-  backup:
-    image: postgres:16-alpine
+      <<: *probe
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, town, -d, town]
+
+  redis:
+    image: redis:7.2-alpine
     restart: unless-stopped
-    environment:
-      PGHOST: db
-      PGUSER: town
-      PGPASSWORD: town-local
-      PGDATABASE: town
-      BACKUP_INTERVAL_SECONDS: 86400
-      BACKUP_KEEP_DAYS: 7
-    entrypoint: ["sh", "/opt/backup/postgres.sh"]
+    depends_on:
+      postgres: {condition: service_healthy}
     volumes:
-      - ./scripts/backup/postgres.sh:/opt/backup/postgres.sh:ro
-      - town-backups:/backups
-    depends_on:
-      db:
-        condition: service_healthy
-  sim:
-    build: .
-    command: ["python", "-m", "app.sim"]
-    working_dir: /app/backend
+      - runtime-secrets:/run/town:ro
+    tmpfs: [/data]
+    command:
+      - sh
+      - -ec
+      - |
+        printf 'requirepass %s\n' "$$(cat /run/town/redis)" > /tmp/redis.conf
+        chown redis:redis /tmp/redis.conf
+        exec docker-entrypoint.sh redis-server /tmp/redis.conf --save "" --appendonly no --maxmemory 96mb --maxmemory-policy volatile-ttl
+    healthcheck:
+      <<: *probe
+      test: [CMD-SHELL, 'REDISCLI_AUTH=$$(cat /run/town/redis) redis-cli ping | grep -q PONG']
+
+  rabbitmq:
+    image: rabbitmq:4.4.2-alpine
+    hostname: town-broker
     restart: unless-stopped
-    environment:
-      TOWN_DATABASE_URL: postgresql+psycopg://town:town-local@db:5432/town
-      TOWN_DAY_MINUTES: ${TOWN_DAY_MINUTES:-30}
-      TOWN_STRIDE_SECONDS: ${TOWN_STRIDE_SECONDS:-0.5}
-      # Optional town model for residents' deliberation and the newspaper:
-      # TOWN_TOWN_MODEL_BASE_URL / TOWN_TOWN_MODEL_KEY / TOWN_TOWN_MODEL_NAME
     depends_on:
-      db:
-        condition: service_healthy
-  town:
+      postgres: {condition: service_healthy}
+    volumes:
+      - runtime-secrets:/run/town:ro
+      - town-rabbit:/var/lib/rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: town
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2 +sbwt none +sbwtdcpu none +sbwtdio none"
+    command:
+      - sh
+      - -ec
+      - |
+        export RABBITMQ_DEFAULT_PASS="$$(cat /run/town/amqp)"
+        exec docker-entrypoint.sh rabbitmq-server
+    healthcheck:
+      <<: *probe
+      test: [CMD, nc, -z, -w, "2", "127.0.0.1", "5672"]
+
+  worker:
+    <<: *backend
     build: .
-    command: ["uvicorn", "app.main:app", "--app-dir", "backend", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+    command: [python, -m, app.workers]
+    environment:
+      <<: *environment
+      TOWN_TOWN_MODEL_BASE_URL: ${TOWN_TOWN_MODEL_BASE_URL:-}
+      TOWN_TOWN_MODEL_KEY: ${TOWN_TOWN_MODEL_KEY:-}
+      TOWN_TOWN_MODEL_NAME: ${TOWN_TOWN_MODEL_NAME:-}
+    depends_on:
+      postgres: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+    healthcheck:
+      <<: *probe
+      test: [CMD, python, -m, app.workers.health, worker]
+
+  api:
+    <<: *backend
+    depends_on:
+      worker: {condition: service_healthy}
+      redis: {condition: service_started}
     ports:
-      - "127.0.0.1:8080:8000"
-    environment:
-      TOWN_DATABASE_URL: postgresql+psycopg://town:town-local@db:5432/town
-      TOWN_SIM_MODE: external
-      TOWN_DAY_MINUTES: ${TOWN_DAY_MINUTES:-30}
-      TOWN_STRIDE_SECONDS: ${TOWN_STRIDE_SECONDS:-0.5}
-    volumes:
-      - town-settings:/app/.local
-    depends_on:
-      db:
-        condition: service_healthy
-      sim:
-        condition: service_started
+      - "127.0.0.1:${TOWN_HTTP_PORT:-8080}:8000"
+    healthcheck:
+      <<: *probe
+      test: [CMD, python, -m, app.workers.health, api]
+
+# Keep the original volume IDs across service renames.
 volumes:
+  runtime-secrets:
   town-postgres:
-  town-settings:
-  town-backups:
+  town-rabbit:

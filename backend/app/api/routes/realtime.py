@@ -9,10 +9,11 @@ import time
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from ...infra.aio import blocking
+from ...infra.config import settings
 from ...infra.security import socket_user
 from ...runtime import rt
-from ...sim import store
-from ..live import Conn
+from ...repositories import event_store
+from ..realtime_service import Conn
 
 router = APIRouter(tags=["realtime"])
 
@@ -23,7 +24,7 @@ async def ws_endpoint(ws: WebSocket) -> None:
     if user is None:
         await ws.close(code=4401)
         return
-    if rt.hub is None or rt.mirror is None or rt.mirror.world is None:
+    if rt.hub is None or rt.read_model is None or rt.read_model.world is None:
         await ws.close(code=4503)
         return
     await ws.accept()
@@ -41,7 +42,7 @@ async def ws_endpoint(ws: WebSocket) -> None:
             kind = msg.get("type") if isinstance(msg, dict) else None
             if kind == "ping":
                 try:
-                    conn.queue.put_nowait({"type": "pong", "seq": rt.mirror.seq})
+                    conn.queue.put_nowait({"type": "pong", "seq": rt.read_model.seq})
                 except asyncio.QueueFull:
                     pass
             elif kind == "resync":
@@ -77,13 +78,17 @@ def live() -> dict:
 
 @router.get("/api/health/ready")
 async def ready() -> dict:
-    head = await blocking(store.head_seq)
-    host = rt.host
+    head = await blocking(event_store.head_seq)
+    worker = rt.command_worker
+    if worker:
+        worker_status = {"mode": "embedded", "running": worker.running, "errors": worker.errors}
+    else:
+        worker_status = {"mode": settings.worker_mode, "running": await blocking(event_store.writer_active)}
     return {
-        "ok": rt.mirror is not None and rt.mirror.world is not None,
+        "ok": rt.read_model is not None and rt.read_model.world is not None and (settings.worker_mode == "off" or worker_status["running"]),
         "seq": head,
-        "mirror_seq": rt.mirror.seq if rt.mirror else None,
-        "tick": rt.mirror.world["tick"] if rt.mirror and rt.mirror.world else None,
-        "sim": {"mode": "embedded", "running": host.running, "errors": host.errors} if host else {"mode": "external"},
+        "read_model_seq": rt.read_model.seq if rt.read_model else None,
+        "tick": rt.read_model.world["tick"] if rt.read_model and rt.read_model.world else None,
+        "worker": worker_status,
         "connections": len(rt.hub.conns) if rt.hub else 0,
     }

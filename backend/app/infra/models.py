@@ -1,4 +1,4 @@
-"""SQLAlchemy models.  The world itself lives in `events` + `snapshots`."""
+"""PostgreSQL business records, event log and snapshots."""
 
 from __future__ import annotations
 
@@ -53,7 +53,17 @@ class Snapshot(Base):
     created: Mapped[float] = mapped_column(Float, default=now)
 
 
-class Command(Base):
+class Delivery:
+    """A durable outbox record travels with its domain row."""
+    request_key: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    published: Mapped[float | None] = mapped_column(Float, nullable=True)
+    next_publish: Mapped[float] = mapped_column(Float, server_default="0", default=0.0)
+    deliveries: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    duplicates: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    finished: Mapped[float | None] = mapped_column(Float, nullable=True)
+
+
+class Command(Delivery, Base):
     __tablename__ = "command_inbox"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     created: Mapped[float] = mapped_column(Float, default=now)
@@ -65,12 +75,34 @@ class Command(Base):
     seq: Mapped[int | None] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), nullable=True)
 
 
-class Lease(Base):
-    """Guarantees a single simulation writer."""
+class Job(Delivery, Base):
+    __tablename__ = "jobs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    created: Mapped[float] = mapped_column(Float, default=now)
+    user_id: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    kind: Mapped[str] = mapped_column(String(28))
+    status: Mapped[str] = mapped_column(String(12), default="pending")
+    payload: Mapped[dict] = mapped_column(JSON)
+    result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    token: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    lease_until: Mapped[float] = mapped_column(Float, default=0.0)
+
+
+for table in (Command, Job):
+    Index(f"uq_{table.__tablename__}_request", table.user_id, table.request_key, unique=True)
+    Index(f"ix_{table.__tablename__}_dispatch", table.status, table.next_publish, table.id)
+
+
+class WorkerLease(Base):
+    """Single-writer lease. Retain the original SQL table name for existing installations."""
 
     __tablename__ = "sim_lease"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     owner: Mapped[str] = mapped_column(String(64))
+    remaining: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    days: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     expires: Mapped[float] = mapped_column(Float)
 
 

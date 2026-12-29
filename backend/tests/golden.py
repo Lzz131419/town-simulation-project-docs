@@ -14,7 +14,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from app.kernel import RuleError, copy_world, execute, new_world, replay
+from app.domain import RuleError, copy_world, execute, new_world, replay
 
 EXPECTED = Path(__file__).with_name("golden_expected.json")
 

@@ -21,8 +21,8 @@ import argparse
 import json
 from time import perf_counter
 
-from app.kernel import execute, new_world
-from app.kernel.world import money
+from app.domain import execute, new_world
+from app.domain.world import money
 
 TICKS_PER_DAY = 144
 FAMINE_EVENTS = {
@@ -35,7 +35,7 @@ FAMINE_EVENTS = {
 def run_seed(seed: int, days: int, *, force: bool, dry: bool = False) -> dict:
     world = new_world(seed)
     if dry:
-        from app.kernel.rules import weather as weather_mod
+        from app.domain.rules import weather as weather_mod
 
         def no_rain(tx, rand):
             tx.set(["weather"], "cloudy")
@@ -52,7 +52,7 @@ def run_seed(seed: int, days: int, *, force: bool, dry: bool = False) -> dict:
     last_phase = None
     started = perf_counter()
 
-    from app.kernel.rules.market import quote
+    from app.domain.rules.market import quote
 
     for t in range(1, days * TICKS_PER_DAY + 1):
         result = execute(world, {"type": "tick"})

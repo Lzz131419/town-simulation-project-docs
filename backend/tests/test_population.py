@@ -4,16 +4,16 @@ from __future__ import annotations
 
 import pytest
 
-from app.kernel import copy_world, new_world, replay
-from app.kernel.balance import balance
-from app.kernel.rules import population as pop
-from app.kernel.world import money
+from app.domain import copy_world, new_world, replay
+from app.domain.balance import balance
+from app.domain.rules import population as pop
+from app.domain.world import money
 from tests.conftest import Sim
 
 
 @pytest.fixture
 def calm_climate(monkeypatch):
-    from app.kernel.rules import weather as weather_mod
+    from app.domain.rules import weather as weather_mod
 
     state = {"weather": "cloudy"}
 
@@ -26,7 +26,7 @@ def calm_climate(monkeypatch):
 
 @pytest.fixture
 def calm_cards(monkeypatch):
-    from app.kernel.rules import director as director_mod
+    from app.domain.rules import director as director_mod
 
     monkeypatch.setattr(director_mod, "_play", lambda tx, rand, card, expires: ("平静的一天", {}))
 
@@ -43,7 +43,7 @@ def pop_cfg():
 
 
 def _midnights(sim: Sim, n: int) -> None:
-    from app.kernel import clock
+    from app.domain import clock
 
     seen = 0
     while seen < n:
@@ -111,14 +111,14 @@ def test_elder_dies_and_estate_goes_to_family(calm_climate, calm_cards, pop_cfg)
 
 
 def test_famine_death_at_crisis(calm_climate, calm_cards, pop_cfg, monkeypatch):
-    from app.minds import deliberation as deliberation_mod
+    from app.services.decisions import deliberation as deliberation_mod
 
     monkeypatch.setattr(deliberation_mod, "npc_proposals", lambda tx, rand: None)
     pop_cfg(famine_death_chance=1.0)
     sim = Sim(seed=44)
     sim.world["director"]["drought"] = True
     _midnights(sim, 5)  # still shortage
-    from app.kernel import clock
+    from app.domain import clock
 
     while not clock.is_midnight(sim.world["tick"] + 1):
         sim.ticks(1)
@@ -131,7 +131,7 @@ def test_famine_death_at_crisis(calm_climate, calm_cards, pop_cfg, monkeypatch):
 
 
 def test_refugee_departs_during_crisis(calm_climate, calm_cards, pop_cfg, monkeypatch):
-    from app.minds import deliberation as deliberation_mod
+    from app.services.decisions import deliberation as deliberation_mod
 
     monkeypatch.setattr(deliberation_mod, "npc_proposals", lambda tx, rand: None)
     pop_cfg(refugee_leave_chance=1.0)

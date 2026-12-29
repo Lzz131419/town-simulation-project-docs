@@ -1,28 +1,29 @@
 # 雾河镇：江南水乡里的多人数字分身小镇
 
-> [!TIP]
-> ### [进入雾河镇 · v3 在线体验 ↗](https://mist-river-town.app.workbuddy.host/?sharecode=74ZSIVTUSZ)
-> **当前公开演示：v3 三维水乡版** · v2 → v3 版本更新  
-> 点击上方链接打开公开部署页面。分享码：`74ZSIVTUSZ`。
+本机通过 Docker Compose 运行。打开[三维小镇](http://127.0.0.1:8080/)或[接口文档](http://127.0.0.1:8080/docs)。
 
 > **第09–11周作业入口（2026-12-02）**：[全部要求核对与材料目录](docs/coursework/README.md)，含任务/PR记录、真实测试证据、演示脚本、七节验收表与补丁清单。第四组；三组交叉验收排班为拟定方案，实际结论与署名待现场填写。
 
-六名小组成员登录同一座三维水乡，控制自己的居民生产、交易、写信、议事和共同建设；十几位系统居民按各自的性格与作息生活。每个人可以接入自己的大模型，让 AI 帮忙排计划；离线时，分身按你亲手玩出来的习惯和你定下的委托契约继续生活，不再调用模型，回来时给你一封“离开期间”的信，可以批准或撤销它替你做的决定。
+六名小组成员登录同一座三维水乡，控制自己的居民生产、交易、写信、议事和共同建设；六位初始 NPC 村民按各自的性格与作息生活。每个人可以接入自己的大模型，让 AI 帮忙排计划；离线时，分身按你亲手玩出来的习惯和你定下的委托契约继续生活，不再调用模型，回来时给你一封“离开期间”的信，可以批准或撤销它替你做的决定。
 
 当前是 **v3**：Vue 3 + TypeScript + Three.js 三维场景，FastAPI + SQLAlchemy + LangGraph 后端，确定性事件日志内核。v2（二维地图 + 管理后台式界面）保留在 Git 的 `main` 分支历史中；第 06–09 周课程材料与 v1 实现照旧保留在本仓库。
 
 ![晨间的雾河镇](docs/v3/evidence/scene-day-overview.jpg)
 
-## 本地启动
+## Docker 启动
 
-需要 Node.js 22+、Python 3.12+。
+在本目录运行，首次构建需要网络。服务只绑定本机 8080 端口。
 
 ```sh
-npm run setup   # 首次：建虚拟环境、装依赖、建库与演示账号
-npm start       # 打开 http://127.0.0.1:5173
+docker compose up -d --build --wait --wait-timeout 180
+docker compose ps -a
 ```
 
-`npm run start:split` 会把模拟单独跑成一个进程、API 开两个 worker，用来验证可扩展的部署形态。v3 使用独立的数据库文件 `.local/town-v3.db`，不会改写 v2 的 `.local/town.db`；停服后再启动，小镇从事件日志继续，停服期间不补算时间。
+运行环境包含五个容器。Web 接口服务（`api`）和后台服务（`worker`）共用同一个应用镜像。PostgreSQL 保存业务状态，Redis 缓存公共报表，RabbitMQ 按编号分发命令和任务。密钥初始化与数据库迁移随服务启动完成。
+
+详见[项目架构图](docs/v3/architecture/雾河镇项目架构图.png)、[后端架构](docs/v3/architecture.md)、[启动与停止](docs/v3/deployment.md)及[验证步骤](docs/v3/docker-verification.md)。
+
+新库默认有六名可登录组员和六名 NPC。演示账号仅用于本机，用户名和初始密码相同。
 
 | 姓名 | 用户名 | 密码 |
 | --- | --- | --- |
@@ -56,13 +57,13 @@ npm start       # 打开 http://127.0.0.1:5173
 
 ```text
 backend/app/
-  kernel/        确定性规则内核：事件、回放、内容表、需求、生产、市场、订单簿、议事、导演、社交、分身
-  minds/         居民心智：反射层打分、作息习惯、深思层（模型调用入口）
-  sim/           模拟宿主（唯一写者）、事件日志与快照、命令收件箱
-  api/           FastAPI 路由、实时连接与世界镜像、可见性投影
-  ai/            OpenAI 兼容接口、LangGraph 规划、小镇模型与日报
-  infra/         配置、数据库、加密
-  protocol.py    线上协议（生成前端类型的唯一来源）
+  api/                HTTP 路由、会话校验、查询模型与 WebSocket 推送
+  services/           应用服务、命令提交、居民自动决策和 AI 规划
+  domain/             业务规则、订单、资产、时间与事件回放
+  repositories/       数据访问、事件存储、快照和写入租约
+  workers/            消息发布器、命令消费者、任务消费者与周期调度
+  infra/              PostgreSQL 连接、事务通知、Redis 报表缓存和运行配置
+  protocol.py         通信协议与 TypeScript 类型生成
 backend/evals/   AI 规划评测
 frontend/src/
   world3d/       Three.js 水乡场景
@@ -75,12 +76,15 @@ shared/world-map.json   由 scripts/gen_map.py 生成的地图
 
 ## 检查
 
+源码开发所需的虚拟环境与前端依赖安装步骤见[运行手册](docs/v3/deployment.md)。
+
 ```sh
 npm test                 # 后端测试
 npm run test:coverage    # 覆盖率门禁 85%
 npm run build            # 前端类型检查与构建
 npm run lint             # Ruff 与 Prettier
-npm run test:browser     # 需先 npm start：三维场景与界面流程
+npm run test:docker      # 核验本机 Docker 服务与六个演示账号
+npm run test:browser     # 仅限隔离测试环境，会改动测试账号和订单
 npm run gen:types        # 修改 backend/app/protocol.py 后重新生成前端类型
 npm run eval:planner     # AI 规划评测（内置样例）
 npm run docs:check       # 文档结构与链接
@@ -101,7 +105,7 @@ npm run test:legacy      # v1 规则回归
 | 09 原版任务 | [十二项 Plan](plans/mvp1-plan.md)、[Issue 材料](plans/issues/README.md) |
 | v2 | [产品设计](docs/v2/product-design.md)、[架构](docs/v2/architecture.md)、[ADR-003](adr/ADR-003-shared-town-v2.md)；代码见 Git `main` 分支 |
 
-`src/` 与 `tests/` 是保留的 v1。运行时数据库、密钥与本地截图位于被 Git 忽略的 `.local/`。
+`src/` 与 `tests/` 是保留的 v1。当前部署使用 Docker 具名卷保存数据库和运行密钥。
 
 ### 调整水乡节奏与画质
 

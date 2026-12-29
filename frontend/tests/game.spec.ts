@@ -1,8 +1,7 @@
 import { expect, Page, test } from "@playwright/test";
 
 /**
- * End-to-end flows against a running stack (backend on :8000, Vite on :5173).
- * Start them with `npm start`, then `npm run test:browser`.
+ * Run only against an isolated database. These checks write orders, messages and a password.
  */
 async function login(page: Page, user = "wangjue"): Promise<void> {
   await page.goto("/");

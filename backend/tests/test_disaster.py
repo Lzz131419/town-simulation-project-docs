@@ -9,16 +9,16 @@ from __future__ import annotations
 
 import pytest
 
-from app.kernel import copy_world, new_world, replay
-from app.kernel.balance import balance
-from app.kernel.rules import disaster as disaster_mod
-from app.kernel.world import money
+from app.domain import copy_world, new_world, replay
+from app.domain.balance import balance
+from app.domain.rules import disaster as disaster_mod
+from app.domain.world import money
 from tests.conftest import Sim
 
 
 @pytest.fixture
 def calm_climate(monkeypatch):
-    from app.kernel.rules import weather as weather_mod
+    from app.domain.rules import weather as weather_mod
 
     state = {"weather": "cloudy"}
 
@@ -31,7 +31,7 @@ def calm_climate(monkeypatch):
 
 @pytest.fixture
 def calm_cards(monkeypatch):
-    from app.kernel.rules import director as director_mod
+    from app.domain.rules import director as director_mod
 
     monkeypatch.setattr(director_mod, "_play", lambda tx, rand, card, expires: ("平静的一天", {}))
 
@@ -49,8 +49,8 @@ def disaster_cfg():
 
 def _start(sim: Sim, kind: str) -> None:
     """Begin a chain the way the daily card does."""
-    from app.kernel import invariants
-    from app.kernel.tx import Tx
+    from app.domain import invariants
+    from app.domain.tx import Tx
 
     tx = Tx(sim.world)
     disaster_mod.start(tx, kind)
@@ -61,7 +61,7 @@ def _start(sim: Sim, kind: str) -> None:
 
 
 def _advance_days(sim: Sim, n: int) -> None:
-    from app.kernel import clock
+    from app.domain import clock
 
     seen = 0
     while seen < n:
@@ -84,8 +84,8 @@ def test_flood_chain_runs_its_course(calm_climate, calm_cards):
 
 def test_flood_daily_loss_rate_is_exact(calm_climate, calm_cards):
     """The flood soaks exactly market_loss_rate of each stocked item per day."""
-    from app.kernel.rand import Rand
-    from app.kernel.tx import Tx
+    from app.domain.rand import Rand
+    from app.domain.tx import Tx
 
     sim = Sim(seed=21)
     _start(sim, "flood_chain")
@@ -146,7 +146,7 @@ def test_disaster_card_reaches_director(calm_climate, disaster_cfg):
 
 
 def test_climate_year_tunes_yields_and_weights():
-    from app.kernel.rules.weather import production
+    from app.domain.rules.weather import production
 
     w = new_world(5)
     outputs, _hints = production(w, "farm", {"grain": 10})
@@ -174,7 +174,7 @@ def test_disaster_replays_identically(calm_climate, calm_cards):
 
 
 def test_disabled_disaster_keeps_cards_inert(calm_climate, disaster_cfg):
-    from app.kernel.rules.director import weights
+    from app.domain.rules.director import weights
 
     disaster_cfg(enabled=False)
     w = new_world(7)
@@ -191,8 +191,8 @@ def test_new_world_starts_without_disaster():
 
 def test_disabled_plus_bad_year_keeps_cards_zero(calm_climate, disaster_cfg):
     """B2a: with the system disabled, no climate shift may revive the cards."""
-    from app.kernel.balance import balance as balance_mod
-    from app.kernel.rules.director import weights
+    from app.domain.balance import balance as balance_mod
+    from app.domain.rules.director import weights
 
     original = balance_mod.climate
     try:
@@ -227,7 +227,7 @@ def test_plague_risk_announces_only_on_crossing(calm_climate, calm_cards):
 
 def test_second_disaster_card_waits_for_the_first(calm_climate, disaster_cfg):
     """While a chain is active all disaster cards are silenced."""
-    from app.kernel.rules.director import weights
+    from app.domain.rules.director import weights
 
     disaster_cfg(weights={"flood_chain": 5, "plague": 5, "snow": 5, "locust": 5})
     sim = Sim(seed=33)

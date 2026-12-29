@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.kernel import copy_world, execute, new_world
+from app.domain import copy_world, execute, new_world
 
 
 class Sim:
